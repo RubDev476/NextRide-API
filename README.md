@@ -1,176 +1,199 @@
+# Next Ride — API & Backoffice Administrativo
 
-# Next Ride - API
+Backend full-featured para la plataforma de vehículos seminuevos **Next Ride** ([Frontend Next.js](https://github.com/RubDev476/RE-Cars)). Combina una **API REST stateless** (consumida por el catálogo público con filtros avanzados) y un **Panel Administrativo SSR (Thymeleaf)** con control de acceso basado en roles (RBAC), paginación en servidor, gestión de catálogos, subida de imágenes a Cloudinary con fallback automático y migraciones versionadas con Flyway.
 
-Catalogo para sitio web de venta de autos seminuevos ([Next Ride](https://github.com/RubDev476/RE-Cars/)). Consiste en una Rest Api para diferentes tipos de filtros por caracteristicas de los autos, para facilitar la busqueda del auto ideal a los clientes.
+## 🔗 Enlaces Rápidos
 
-![App Screenshot](/hero.png)
+- **Repositorio Frontend (Next.js):** https://github.com/RubDev476/RE-Cars
+- **Demo Frontend:** https://re-cars.vercel.app/
 
+## 🧭 Notas Previas
 
-## Repositorio Frontend
+- **Arranque en un comando:** Docker Compose levanta MySQL 8.4 y la aplicación Spring Boot; **Flyway** crea automáticamente el esquema (`V1`–`V4`) y carga los 6 catálogos y 29 vehículos iniciales (sin importaciones manuales de CSV).
+- **Imágenes sin configuración obligatoria:** Si no se definen credenciales de **Cloudinary** en `.env`, el backend activa automáticamente un servicio *fallback* (`PlaceholderImageStorageService`) que valida el archivo subido y asigna una imagen de automóvil de Unsplash para que cualquier persona pueda probar el flujo completo del panel administrativo de inmediato.
+- **Perfiles `dev` y `prod`:** El perfil `dev` ofrece valores por defecto seguros para desarrollo local y Swagger UI habilitado. El perfil `prod` implementa política *fail-fast* (falla al arrancar si falta algún secreto obligatorio), desactiva Swagger y refuerza las cookies de sesión (`HttpOnly`, `Secure`, `SameSite=Lax`).
 
-https://github.com/RubDev476/RE-Cars
+## 🛠️ Stack Tecnológico
 
-## 🛠️ Stack
+| Categoría | Tecnologías |
+| --- | --- |
+| **Core** | Java 25, Spring Boot 4.1.1, Spring Web MVC, Spring Data JPA, Jakarta Bean Validation |
+| **Seguridad** | Spring Security (doble `SecurityFilterChain`), BCrypt, CSRF, API Key en tiempo constante |
+| **Rate Limiting** | Bucket4j 8.21 + Caffeine Cache (evita fugas de memoria por IP) |
+| **Base de Datos** | MySQL 8.4, Flyway (`flyway-mysql`) con migraciones SQL versionadas |
+| **Backoffice SSR** | Thymeleaf + CSS modular (*Carbon & Racing Crimson*, diseño responsive) |
+| **Almacenamiento** | Cloudinary HTTP5 SDK 2.3.2 + fallback automático de Unsplash |
+| **Documentación** | SpringDoc OpenAPI 3.1 (Swagger UI) |
+| **Infraestructura** | Docker (build multi-stage con usuario no-root) & Docker Compose |
+| **Testing** | JUnit 5, Mockito, Spring MockMvc (`@WebMvcTest`) y Spring Security Test |
 
-- Java 25
-- Spring Boot
-- Swagger Doc 3.1
-- Mysql
-- Bucket4j
+## 🏗️ Arquitectura (Package-by-Feature)
 
+El proyecto sigue una arquitectura orientada a dominio (*Package-by-Feature*), evitando el acoplamiento horizontal y separando las responsabilidades de negocio, seguridad e infraestructura:
 
-## ✨ Características principales
-- 📄 **Solo metodos GET**: Api solo para mostrar informacion al cliente, por lo que no se puede hacer metodos para modificar ni borrar datos. 
-- 📄 **Datos listos para su uso**: Archivos CSV para añadir directamente a la base de datos (Este proyecto usa Mysql, pero puede usar los mismos archivos para cualquier otra base de datos SQL). Estos archivos pueden ser modificados para añadir tantos datos como desee.
-- 📄 **Multiples filtros**: Cada característica tiene su propio metodo GET (doors, color, brand etc.), lo cual facilita la flexibilidad para filtros avanzados personalizados por el cliente.
-- 📄 **Seguridad**: 
-  - Rutas protegidas por una **Api Key**.
-  - Rate Limits con **Bucket4j**.
+```text
+NextRide-API/
+├── Dockerfile                              # Multi-stage (Maven JDK 25 -> JRE 25, usuario no-root)
+├── docker-compose.yml                      # MySQL 8.4 (volumen persistente + healthcheck) + API
+├── .env.example                            # Plantilla de variables de entorno
+└── src/
+    ├── main/
+    │   ├── java/com/rubdev476/next_ride/
+    │   │   ├── auth/
+    │   │   │   ├── admin/                  # AdminUserInitializer, CreateUserFormDTO, UserAdminController & Service
+    │   │   │   ├── login/                  # AuthWebController (/login) & CustomUserDetailsService
+    │   │   │   └── user/                   # Entidad User, enum Role (RBAC) & UserRepository
+    │   │   ├── car/
+    │   │   │   ├── admin/                  # CarAdminController, CarFormDTO, CarCatalogOptions & InventoryStats
+    │   │   │   ├── api/                    # CarRestController (/api/cars) & CarDTO
+    │   │   │   └── domain/                 # Entidad Car, CarRepository & CarService
+    │   │   ├── catalog/                    # Catálogos (brand, color, transmission, body, fuel, finish) + CatalogAdminController
+    │   │   ├── security/                   # SecurityConfig (2 cadenas), ApiKeyFilter, GlobalRateLimitFilter
+    │   │   └── common/
+    │   │       ├── config/                 # OpenApiConfig (Swagger + API Key)
+    │   │       ├── dto/                    # ApiResponse<T> unificado
+    │   │       ├── exception/              # GlobalExceptionHandler (@RestControllerAdvice) & ResourceNotFoundException
+    │   │       ├── storage/                # ImageStorageService, CloudinaryImageStorageService, Placeholder fallback
+    │   │       ├── util/                   # ErrorResponseWriter (Jackson 3)
+    │   │       └── web/                    # AdminModelAdvice (contexto global Thymeleaf)
+    │   └── resources/
+    │       ├── application.yaml            # Configuración base / perfil dev
+    │       ├── application-prod.yaml       # Perfil producción fail-fast
+    │       ├── db/migration/               # V1 (schema), V2 (seed), V3 (users), V4 (super_admin)
+    │       ├── static/css/admin.css        # Tema oscuro Carbon & Racing Crimson
+    │       └── templates/                  # Vistas Thymeleaf (login, cars, catalogs, users, 403)
+    └── test/
+        └── java/com/rubdev476/next_ride/   # 5 suites automatizadas (33 tests, sin dependencia de MySQL)
+```
 
-## 🚀 Instalación y uso local
+## 🔐 Seguridad y Control de Acceso (RBAC)
 
-### 1. Clonar repositorio
-Puedes clonar el proyecto desde GitHub directamente en IntelliJ:
+### Doble `SecurityFilterChain`
 
-- Abre IntelliJ IDEA  
-- Ve a `File` → `New` → `Project from Version Control`
-- Pega la URL del repositorio:  
+1. **Cadena 1 — API REST (`/api/**`, `@Order(1)`):**
+   - Sesión `STATELESS`, CSRF deshabilitado y CORS restringido a orígenes configurados (`CORS_ALLOWED_ORIGINS`).
+   - **Rate Limiting** con Bucket4j + Caffeine (`maximumSize=10,000`, `expireAfterAccess=15m`) con resolución de IP real detrás de proxy (`X-Forwarded-For`).
+   - **API Key** mediante header `x-api-key` validado en tiempo constante (`MessageDigest.isEqual`) para prevenir ataques de temporización, asignando `ROLE_API_CLIENT`.
+2. **Cadena 2 — Backoffice Web (`/admin/**`, `@Order(2)`):**
+   - Sesión stateful con protección **CSRF** habilitada, contraseñas hasheadas con **BCrypt**, login personalizado (`/login`) y página de acceso denegado (`/error/403`).
+
+### Matriz de Roles Jerárquicos
+
+| Acción / Módulo | `ROLE_EMPLOYEE` | `ROLE_ADMIN` | `ROLE_SUPER_ADMIN` |
+| --- | :---: | :---: | :---: |
+| Ver inventario, crear y editar vehículos (`/admin/cars`) | ✅ | ✅ | ✅ |
+| Eliminar vehículos | ❌ | ✅ | ✅ |
+| Crear marcas y colores (`/admin/catalogs`) | ✅ | ✅ | ✅ |
+| Editar y eliminar marcas/colores (con protección FK) | ❌ | ✅ | ✅ |
+| Gestionar usuarios `EMPLOYEE` (`/admin/users`) | ❌ | ✅ | ✅ |
+| Promover / degradar `ADMIN ↔ EMPLOYEE` y gestionar `ADMIN`s | ❌ | ❌ | ✅ |
+
+## 📡 Contrato JSON Unificado y Endpoints
+
+Todas las respuestas REST (tanto exitosas `200` como errores `400`, `401`, `404`, `429`, `500`) comparten el mismo envoltorio `ApiResponse<T>`:
+
+```json
+{
+  "error": false,
+  "message": "Cars retrieved successfully",
+  "path": "/api/cars",
+  "status": 200,
+  "data": [
+    {
+      "carId": 1,
+      "year": 2022,
+      "doors": 4,
+      "mileage": 32000,
+      "price": 24500.00,
+      "imgUrl": "https://...",
+      "model": "Civic",
+      "transmission": "Automatic",
+      "color": "White",
+      "brand": "Honda"
+    }
+  ]
+}
+```
+
+### Endpoints REST (`/api/**` — requieren header `x-api-key`)
+
+| Método | Ruta | Descripción |
+| --- | --- | --- |
+| `GET` | `/api/cars` | Listado completo de vehículos con sus características |
+| `GET` | `/api/cars/{id}` | Detalle de un vehículo por ID (`404` JSON si no existe) |
+| `GET` | `/api/cars/years` | Lista de años únicos disponibles en inventario |
+| `GET` | `/api/cars/doors` | Lista de números de puertas únicos disponibles |
+| `GET` | `/api/brands` | Todas las marcas registradas |
+| `GET` | `/api/brands/in-use` | Marcas que cuentan con al menos un auto en inventario |
+| `GET` | `/api/colors` | Todos los colores registrados |
+| `GET` | `/api/colors/in-use` | Colores en uso dentro del inventario |
+| `GET` | `/api/transmissions` | Todas las transmisiones registradas |
+| `GET` | `/api/transmissions/in-use` | Transmisiones en uso dentro del inventario |
+
+### Rutas del Panel Administrativo (Thymeleaf)
+
+| Ruta | Descripción |
+| --- | --- |
+| `/login` | Inicio de sesión del panel administrativo |
+| `/admin/cars` | Inventario paginado en servidor (`Page<CarDTO>`, 10/página), estadísticas agregadas SQL, alta/edición con carga Drag & Drop de imágenes |
+| `/admin/catalogs` | CRUD de Marcas y Colores con conteo de autos asociados (`LEFT JOIN GROUP BY`) y bloqueo de borrado cuando tienen vehículos vinculados |
+| `/admin/users` | Administración de usuarios y jerarquía de roles RBAC |
+
+## 🚀 Instalación y Ejecución Rápida (Docker)
+
+### Requisitos
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) (con Docker Compose v2)
+
+### 1. Clonar el repositorio
 
 ```bash
-  https://github.com/RubDev476/NextRide-API.git
+git clone https://github.com/RubDev476/NextRide-API.git
+cd NextRide-API
 ```
 
-IntelliJ se encargará de la configuración inicial y descarga automática.
+### 2. (Opcional) Configurar variables de entorno
 
----
+Puedes levantar el proyecto directamente con los valores por defecto de desarrollo o crear tu propio `.env` a partir de la plantilla:
 
-### 2. Dependencias
-El proyecto utiliza **Maven** para la gestión de dependencias.  
-IntelliJ detecta automáticamente el archivo `pom.xml` y descarga las librerías necesarias.  
-No es necesario ejecutar comandos manuales.
-
----
-
-### 3. Crear base de datos
-En tu servidor MySQL (o cualquier otro servidor SQL), crea la base de datos:
-
-```sql
-CREATE DATABASE nameDB;
+```bash
+cp .env.example .env
 ```
 
-### 4. Configuracion `application.yaml`
+> **Cloudinary opcional:** Si dejas vacías `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` y `CLOUDINARY_API_SECRET`, la app usa automáticamente el fallback de Unsplash. En cuanto agregues credenciales válidas y reinicies el contenedor, las imágenes subidas en `/admin/cars` se guardarán en tu cuenta de Cloudinary.
 
-Antes de ejecutar el proyecto, debe configurar el archivo `application.yaml` con los datos de su servidor sql, nombre de la base de datos y cambiar el valor de `ddl-auto` por `create`.
+### 3. Levantar con Docker Compose
 
-El archivo de configuracion `application.yaml` se encuentra en `"src/main/resources/application.yaml"`.
-
-Una vez modificado el archivo con sus valores de configuracion, tendra un archivo similar tal y como se muestra abajo:
-
-```yaml
-spring:
-  application:
-    name: next-ride
-  datasource:
-    url: jdbc:mysql://localhost:3306/nameDB
-    username: root
-    password: 123456
-  jpa:
-    hibernate:
-      ddl-auto: create
-
-server:
-  port: 8080
+```bash
+docker compose up -d --build
 ```
 
-### 5. Ejecución local y creacion de tablas (solo la primera vez)
-Una vez hecho los pasos anteriores, la primera vez que se ejecute el proyecto, las tablas en la base de datos se crearan automaticamente gracias a la configuracion `ddl-auto: create` en el archivo `application.yaml`.
+Al finalizar el arranque:
+- **Panel Administrativo:** http://localhost:8080/admin/cars (credenciales por defecto en `dev`: `admin` / `admin123`, rol `ROLE_SUPER_ADMIN`)
+- **Swagger UI:** http://localhost:8080/swagger-ui/index.html (botón **Authorize** → pega tu `API_KEY`, por defecto `supersecret123`)
+- **API REST:** http://localhost:8080/api/cars
 
-***Las tablas se crean sin datos, en el siguiente paso los datos se agregan manualmente.***
+### Modo Producción (`SPRING_PROFILES_ACTIVE=prod`)
 
-Para arrancar la aplicación:
+En producción establece `SPRING_PROFILES_ACTIVE=prod` y define obligatoriamente `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `API_KEY` y `CORS_ALLOWED_ORIGINS`. El perfil deshabilita Swagger UI, desactiva el bootstrap automático de usuario (`ADMIN_BOOTSTRAP_ENABLED=false`) y exige cookies de sesión seguras sobre HTTPS.
 
-- Abra el archivo principal con la clase `@SpringBootApplication` (ejemplo: `NextRideApplication.java`).  
-- Haga clic en el botón **Run ▶️** en la barra superior de IntelliJ.  
-- El servidor se iniciará en: http://localhost:8080/
-- Compruebe que las tablas se hayan creado correctamente en la base de datos. Las tablas deben ser las mismas que estan en la carpeta `data csv`, cada archivo representa una tabla que a su vez el nombre del archivo debe ser el mismo con el nombre de la tabla:
+## 🧪 Pruebas Automatizadas
 
-| CSV Nombre | Nombre de la tabla |
-|---------------|----------------|
-| body_types.csv | body_types |
-| brands.csv | brands |
-| cars.csv | cars  |
-| color_finishes.csv | color_finishes |
-| colors.csv | colors |
-| fuels.csv  | fuels  |
-| transmissions.csv  | transmissions  |
+La suite está diseñada para ejecutarse de forma rápida y **sin depender de una base de datos MySQL externa** (mocks unitarios con Mockito + slice web con `@WebMvcTest` y Spring Security Test):
 
-- Una vez que las tablas se hayan creado con exito, haga click en el boton Stop ⏹️ en la barra superior de IntelliJ para detener la aplicación.
+```bash
+# Con Docker (no requiere JDK 25 ni Maven instalados localmente)
+docker run --rm -v "${PWD}:/app" -w /app maven:3.9-eclipse-temurin-25 mvn test
 
-### 6. Cargar archivos `.csv` a la base de datos
-
-Importar desde MySQL Workbench
-
-- Abre Workbench.
-- Selecciona tu base de datos.
-- Ve a Tables y elige la tabla (Ejemplo: `body_types`).
-- Click derecho sobre la tabla seleccionada → Table Data Import Wizard
-- Elige el archivo CSV correspondiente (Ejemplo: `body_types.csv`) y asigna la tabla destino.
-
-Repite los pasos anteriores para cada tabla y verifica en tu base datos con consultas **"select"** que los datos esten cargados.
-
-### 7. Ejecutar localmente
-
-Antes de ejecutar el proyecto de forma estable, solo hay que cambiar el valor de `ddl-auto: create` por `ddl-auto: validate`, este valor solo valida que las entidades coincidan con las tablas existentes. No crea ni modifica nada. Con el valor "create" elimina el esquema existente y lo vuelve a crear desde cero cada vez que arranca y tendria que repetir el proceso de cargar archivos `.csv` cada vez que reinicia el proyecto.
-
-```yaml
-spring:
-  application:
-    name: next-ride
-  datasource:
-    url: jdbc:mysql://localhost:3306/nameDB
-    username: root
-    password: 123456
-  jpa:
-    hibernate:
-      ddl-auto: validate
-
-server:
-  port: 8080
+# O localmente si cuentas con Java 25 + Maven
+mvn test
 ```
 
-Para arrancar la aplicación nuevamente con los datos ya cargados:
+### Cobertura de la Suite (**33 tests — 0 errores**)
 
-- Abra el archivo principal con la clase `@SpringBootApplication` (ejemplo: `NextRideApplication.java`).  
-- Haga clic en el botón **Run ▶️** en la barra superior de IntelliJ.  
-- El servidor se iniciará en: http://localhost:8080/
-- Documentacion de las endpoint en Swagger: http://localhost:8080/swagger-ui/index.html
-
-De esta forma el proyecto estara listo para su uso local cada vez que lo ejecute de forma estable y sin reiniciar datos ni tablas.
-
-En caso de querer modificar los archivos `.csv` para añadir o editar los datos, tiene que repetir el proceso desde el punto numero 4, ya que los datos solo se pueden actualizar manualmente cada vez que cargue los archivos a la base de datos.
-
----
-
-## 🚀 Prueba tus endpoints (Swagger UI)
-- La documentación interactiva de la API está disponible en: http://localhost:8080/swagger-ui/index.html
-
-### 🔑 1. Uso de la API Key
-- La API requiere autenticación mediante **API Key** en los endpoints bajo `/api`.
-- La clave se define en tu archivo `application.yaml`:
-
-```yaml
-api:
-  key: supersecret123
-```
-
-*Puedes cambiar "supersecret123" por cualquier valor propio para tu proyecto.
-
-### 🛡️ 2. Autenticar en Swagger
-
-- Abre la interfaz de Swagger UI en tu navegador: http://localhost:8080/swagger-ui/index.html 
-- Haz clic en el botón Authorize (arriba a la derecha).
-- En el campo correspondiente, pega tu API Key.
-- Presiona Authorize y luego Close.
-- Ahora todos los endpoints protegidos funcionarán correctamente desde Swagger.
-
----
+| Suite | Tests | Qué valida |
+| --- | :---: | --- |
+| `CarServiceTest` | 8 | CRUD de autos, paginación defensiva, estadísticas agregadas, manejo de `ResourceNotFoundException` y subida de imágenes |
+| `BrandAndColorServiceTest` | 6 | Validación de duplicados case-insensitive, normalización y bloqueo de borrado con integridad referencial (`carsCount > 0`) |
+| `UserAdminServiceTest` | 8 | Reglas jerárquicas RBAC (`SUPER_ADMIN` vs `ADMIN` vs `EMPLOYEE`), protección contra auto-borrado y cambio seguro de roles |
+| `PlaceholderImageStorageServiceTest` | 3 | Validación de archivos, tipos MIME permitidos y retorno seguro de URL fallback |
+| `ApiAndWebSecurityMvcTest` | 8 | Doble `SecurityFilterChain`: API Key `401`/`200`, `404` en formato `ApiResponse`, preflight CORS `OPTIONS`, redirección a `/login`, autorización por rol (`403`/`200`) y protección CSRF |

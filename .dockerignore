@@ -6,7 +6,5 @@ target/
 *.iml
 .env
 README.md
-hero.png
 docker/
 docker-compose.yml
-data csv/

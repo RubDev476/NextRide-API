@@ -1,6 +1,6 @@
 package com.rubdev476.next_ride.catalog.brand;
 
-import com.rubdev476.next_ride.car.CarRepository;
+import com.rubdev476.next_ride.car.domain.CarRepository;
 import com.rubdev476.next_ride.catalog.CatalogItemSummary;
 import com.rubdev476.next_ride.common.exception.ResourceNotFoundException;
 import org.springframework.data.domain.Sort;
