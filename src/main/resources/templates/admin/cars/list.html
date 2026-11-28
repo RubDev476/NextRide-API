@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inventario de Autos | Next Ride Admin</title>
+  <link rel="stylesheet" th:href="@{/css/admin.css}" />
+</head>
+<body>
+<div th:replace="~{admin/fragments/navbar :: navbar('cars')}"></div>
+
+<main class="nr-container">
+  <div class="nr-page-header">
+    <div>
+      <h1 class="nr-page-title">Inventario de Vehículos</h1>
+      <p class="nr-page-subtitle">Administra el catálogo de autos seminuevos publicado en la API de Next Ride.</p>
+    </div>
+
+    <a th:href="@{/admin/cars/new}" class="nr-btn nr-btn-primary">
+      + Registrar auto
+    </a>
+  </div>
+
+  <div th:if="${successMessage}" class="nr-alert nr-alert-success" th:text="${successMessage}"></div>
+  <div th:if="${errorMessage}" class="nr-alert nr-alert-error" th:text="${errorMessage}"></div>
+
+  <section class="nr-stats-grid" aria-label="Resumen de inventario">
+    <div class="nr-stat-card">
+      <div class="nr-stat-label">Vehículos activos</div>
+      <div class="nr-stat-value" th:text="${totalCars}">0</div>
+    </div>
+    <div class="nr-stat-card">
+      <div class="nr-stat-label">Marcas en catálogo</div>
+      <div class="nr-stat-value" th:text="${uniqueBrands}">0</div>
+    </div>
+    <div class="nr-stat-card">
+      <div class="nr-stat-label">Precio promedio</div>
+      <div class="nr-stat-value" th:text="'$' + ${#numbers.formatDecimal(averagePrice, 1, 'COMMA', 0, 'POINT')}">$0</div>
+    </div>
+  </section>
+
+  <section class="nr-card">
+    <div class="nr-table-wrap">
+      <table class="nr-table">
+        <thead>
+        <tr>
+          <th>Foto</th>
+          <th>Vehículo</th>
+          <th>Año</th>
+          <th>Transmisión</th>
+          <th>Color</th>
+          <th>Puertas / Km</th>
+          <th>Precio</th>
+          <th>Acciones</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:if="${#lists.isEmpty(cars)}">
+          <td colspan="8" style="text-align: center; padding: 36px; color: var(--nr-text-muted);">
+            No hay vehículos registrados todavía. Haz clic en "+ Registrar auto" para agregar el primero.
+          </td>
+        </tr>
+        <tr th:each="car : ${cars}">
+          <td>
+            <img class="nr-car-thumb"
+                 th:src="${car.imgUrl()}"
+                 th:alt="${car.brand() + ' ' + car.model()}" />
+          </td>
+          <td>
+            <div class="nr-car-title" th:text="${car.brand() + ' ' + car.model()}">BMW Serie 3</div>
+            <div class="nr-car-sub" th:text="'ID #' + ${car.carId()}">ID #1</div>
+          </td>
+          <td th:text="${car.year()}">2020</td>
+          <td><span class="nr-pill" th:text="${car.transmission()}">Automatic</span></td>
+          <td th:text="${car.color()}">White</td>
+          <td th:text="${car.doors() + ' puertas · ' + #numbers.formatInteger(car.mileage(), 1, 'COMMA') + ' km'}">4 puertas · 0 km</td>
+          <td class="nr-price" th:text="'$' + ${#numbers.formatDecimal(car.price(), 1, 'COMMA', 2, 'POINT')}">$30,000.00</td>
+          <td>
+            <div class="nr-actions">
+              <a th:href="@{/admin/cars/{id}/edit(id=${car.carId()})}" class="nr-btn nr-btn-secondary nr-btn-sm">
+                Editar
+              </a>
+              <form th:if="${isAdmin}"
+                    th:action="@{/admin/cars/{id}/delete(id=${car.carId()})}"
+                    method="post"
+                    style="margin:0;"
+                    onsubmit="return confirm('¿Seguro que deseas eliminar este vehículo del inventario?');">
+                <button type="submit" class="nr-btn nr-btn-danger nr-btn-sm">Eliminar</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+</body>
+</html>

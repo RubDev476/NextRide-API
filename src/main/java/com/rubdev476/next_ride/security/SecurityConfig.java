@@ -86,7 +86,7 @@ public class SecurityConfig {
 
     /**
      * Chain 2: Stateful Web Administration (/admin/**, /login, /logout) with CSRF protection,
-     * BCrypt-backed form login, and role-based access (ADMIN / EMPLOYEE).
+     * custom Thymeleaf login form, BCrypt passwords, and strict role-based access control.
      */
     @Bean
     @Order(2)
@@ -103,14 +103,18 @@ public class SecurityConfig {
                                 "/js/**",
                                 "/images/**"
                         ).permitAll()
+                        .requestMatchers("/admin/users/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/admin/cars/*/delete").hasRole("ADMIN")
                         .requestMatchers("/admin/**").hasAnyRole("ADMIN", "EMPLOYEE")
                         .anyRequest().authenticated()
                 )
                 .formLogin(form -> form
+                        .loginPage("/login")
                         .defaultSuccessUrl("/admin/cars", true)
                         .permitAll()
                 )
                 .logout(logout -> logout
+                        .logoutUrl("/logout")
                         .logoutSuccessUrl("/login?logout")
                         .permitAll()
                 )

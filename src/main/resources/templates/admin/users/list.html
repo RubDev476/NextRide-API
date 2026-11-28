@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gestión de Empleados | Next Ride Admin</title>
+  <link rel="stylesheet" th:href="@{/css/admin.css}" />
+</head>
+<body>
+<div th:replace="~{admin/fragments/navbar :: navbar('users')}"></div>
+
+<main class="nr-container">
+  <div class="nr-page-header">
+    <div>
+      <h1 class="nr-page-title">Gestión de Empleados</h1>
+      <p class="nr-page-subtitle">Acceso exclusivo de Administradores: alta de cuentas y baja lógica (activar/desactivar).</p>
+    </div>
+  </div>
+
+  <div th:if="${successMessage}" class="nr-alert nr-alert-success" th:text="${successMessage}"></div>
+  <div th:if="${errorMessage}" class="nr-alert nr-alert-error" th:text="${errorMessage}"></div>
+
+  <div class="nr-users-layout">
+    <!-- Users Table -->
+    <section class="nr-card">
+      <div class="nr-table-wrap">
+        <table class="nr-table">
+          <thead>
+          <tr>
+            <th>Usuario</th>
+            <th>Rol</th>
+            <th>Estado</th>
+            <th>Acción</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr th:each="u : ${users}">
+            <td>
+              <div class="nr-car-title" th:text="${u.username}">admin</div>
+              <div class="nr-car-sub" th:text="${u.email}">admin@nextride.local</div>
+            </td>
+            <td>
+              <span class="nr-pill" th:text="${u.role.name() == 'ROLE_ADMIN' ? 'Admin' : 'Empleado'}">Admin</span>
+            </td>
+            <td>
+              <span th:if="${u.enabled}" class="nr-pill nr-pill-active">Activo</span>
+              <span th:unless="${u.enabled}" class="nr-pill nr-pill-inactive">Desactivado</span>
+            </td>
+            <td>
+              <form th:if="${u.username != currentUsername}"
+                    th:action="@{/admin/users/{id}/toggle(id=${u.userId})}"
+                    method="post"
+                    style="margin:0;">
+                <button type="submit"
+                        class="nr-btn nr-btn-sm"
+                        th:classappend="${u.enabled} ? ' nr-btn-danger' : ' nr-btn-secondary'"
+                        th:text="${u.enabled} ? 'Desactivar' : 'Reactivar'">
+                  Desactivar
+                </button>
+              </form>
+              <span th:if="${u.username == currentUsername}" style="font-size: 12.5px; color: var(--nr-text-muted);">
+                Tu sesión actual
+              </span>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Create User Form -->
+    <section class="nr-card nr-card-pad">
+      <h2 style="margin: 0 0 6px; font-size: 19px; font-weight: 800;">Nuevo empleado</h2>
+      <p style="margin: 0 0 20px; font-size: 13.5px; color: var(--nr-text-muted);">
+        La contraseña se almacena cifrada automáticamente con BCrypt.
+      </p>
+
+      <form th:action="@{/admin/users}" th:object="${userForm}" method="post" class="nr-login-form">
+        <div class="nr-field">
+          <label class="nr-label" for="username">Usuario</label>
+          <input id="username" type="text" th:field="*{username}" class="nr-input" placeholder="jperez" required />
+          <span class="nr-field-error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></span>
+        </div>
+
+        <div class="nr-field">
+          <label class="nr-label" for="email">Correo electrónico</label>
+          <input id="email" type="email" th:field="*{email}" class="nr-input" placeholder="jperez@nextride.local" required />
+          <span class="nr-field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
+        </div>
+
+        <div class="nr-field">
+          <label class="nr-label" for="password">Contraseña temporal</label>
+          <input id="password" type="password" th:field="*{password}" class="nr-input" placeholder="Mínimo 6 caracteres" required />
+          <span class="nr-field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></span>
+        </div>
+
+        <div class="nr-field">
+          <label class="nr-label" for="role">Rol</label>
+          <select id="role" th:field="*{role}" class="nr-select">
+            <option th:each="r : ${roles}"
+                    th:value="${r}"
+                    th:text="${r.name() == 'ROLE_ADMIN' ? 'Administrador (Control total)' : 'Empleado (Crear y editar autos)'}">
+            </option>
+          </select>
+          <span class="nr-field-error" th:if="${#fields.hasErrors('role')}" th:errors="*{role}"></span>
+        </div>
+
+        <button type="submit" class="nr-btn nr-btn-primary" style="width: 100%; margin-top: 4px;">
+          Crear cuenta
+        </button>
+      </form>
+    </section>
+  </div>
+</main>
+</body>
+</html>

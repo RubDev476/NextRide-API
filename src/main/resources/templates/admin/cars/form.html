@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title th:text="${isEdit} ? 'Editar Auto | Next Ride Admin' : 'Registrar Auto | Next Ride Admin'">Auto | Next Ride Admin</title>
+  <link rel="stylesheet" th:href="@{/css/admin.css}" />
+</head>
+<body>
+<div th:replace="~{admin/fragments/navbar :: navbar('cars')}"></div>
+
+<main class="nr-container">
+  <div class="nr-page-header">
+    <div>
+      <h1 class="nr-page-title" th:text="${isEdit} ? 'Editar Vehículo #' + ${carForm.carId} : 'Registrar Nuevo Vehículo'">Registrar Vehículo</h1>
+      <p class="nr-page-subtitle">Completa los datos técnicos del auto y arrastra una fotografía para el catálogo.</p>
+    </div>
+
+    <a th:href="@{/admin/cars}" class="nr-btn nr-btn-secondary">← Volver al inventario</a>
+  </div>
+
+  <div th:if="${errorMessage}" class="nr-alert nr-alert-error" th:text="${errorMessage}"></div>
+
+  <section class="nr-card nr-card-pad">
+    <form th:action="${isEdit} ? @{/admin/cars/{id}(id=${carForm.carId})} : @{/admin/cars}"
+          th:object="${carForm}"
+          method="post"
+          enctype="multipart/form-data">
+
+      <div class="nr-form-grid">
+        <div class="nr-field">
+          <label class="nr-label" for="brandId">Marca</label>
+          <select id="brandId" th:field="*{brandId}" class="nr-select" required>
+            <option value="">Selecciona una marca</option>
+            <option th:each="b : ${catalogs.brands()}" th:value="${b.brandId}" th:text="${b.name}"></option>
+          </select>
+          <span class="nr-field-error" th:if="${#fields.hasErrors('brandId')}" th:errors="*{brandId}"></span>
+        </div>
+
+        <div class="nr-field">
+          <label class="nr-label" for="model">Modelo</label>
+          <input id="model" type="text" th:field="*{model}" class="nr-input" placeholder="Ej. Mustang GT, Serie 3, A4" required />
+          <span class="nr-field-error" th:if="${#fields.hasErrors('model')}" th:errors="*{model}"></span>
+        </div>
+
+        <div class="nr-field">
+          <label class="nr-label" for="year">Año</label>
+          <input id="year" type="number" th:field="*{year}" class="nr-input" min="1990" max="2030" placeholder="2024" required />
+          <span class="nr-field-error" th:if="${#fields.hasErrors('year')}" th:errors="*{year}"></span>
+        </div>
+
+        <div class="nr-field">
+          <label class="nr-label" for="price">Precio ($)</label>
+          <input id="price" type="number" step="0.01" min="1000" th:field="*{price}" class="nr-input" placeholder="45000.00" required />
+          <span class="nr-field-error" th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></span>
+        </div>
+
+        <div class="nr-field">
+          <label class="nr-label" for="doors">Puertas</label>
+          <input id="doors" type="number" min="2" max="6" th:field="*{doors}" class="nr-input" required />
+          <span class="nr-field-error" th:if="${#fields.hasErrors('doors')}" th:errors="*{doors}"></span>
+        </div>
+
+        <div class="nr-field">
+          <label class="nr-label" for="mileage">Kilometraje (km)</label>
+          <input id="mileage" type="number" min="0" th:field="*{mileage}" class="nr-input" required />
+          <span class="nr-field-error" th:if="${#fields.hasErrors('mileage')}" th:errors="*{mileage}"></span>
+        </div>
+
+        <div class="nr-field">
+          <label class="nr-label" for="transmissionId">Transmisión</label>
+          <select id="transmissionId" th:field="*{transmissionId}" class="nr-select" required>
+            <option value="">Selecciona transmisión</option>
+            <option th:each="t : ${catalogs.transmissions()}" th:value="${t.transmissionId}" th:text="${t.type}"></option>
+          </select>
+          <span class="nr-field-error" th:if="${#fields.hasErrors('transmissionId')}" th:errors="*{transmissionId}"></span>
+        </div>
+
+        <div class="nr-field">
+          <label class="nr-label" for="colorId">Color</label>
+          <select id="colorId" th:field="*{colorId}" class="nr-select" required>
+            <option value="">Selecciona color</option>
+            <option th:each="c : ${catalogs.colors()}" th:value="${c.colorId}" th:text="${c.name}"></option>
+          </select>
+          <span class="nr-field-error" th:if="${#fields.hasErrors('colorId')}" th:errors="*{colorId}"></span>
+        </div>
+
+        <div class="nr-field">
+          <label class="nr-label" for="finishId">Acabado de pintura</label>
+          <select id="finishId" th:field="*{finishId}" class="nr-select" required>
+            <option value="">Selecciona acabado</option>
+            <option th:each="f : ${catalogs.finishes()}" th:value="${f.finishId}" th:text="${f.description}"></option>
+          </select>
+          <span class="nr-field-error" th:if="${#fields.hasErrors('finishId')}" th:errors="*{finishId}"></span>
+        </div>
+
+        <div class="nr-field">
+          <label class="nr-label" for="bodyId">Carrocería</label>
+          <select id="bodyId" th:field="*{bodyId}" class="nr-select" required>
+            <option value="">Selecciona carrocería</option>
+            <option th:each="bt : ${catalogs.bodyTypes()}" th:value="${bt.bodyId}" th:text="${bt.type}"></option>
+          </select>
+          <span class="nr-field-error" th:if="${#fields.hasErrors('bodyId')}" th:errors="*{bodyId}"></span>
+        </div>
+
+        <div class="nr-field">
+          <label class="nr-label" for="fuelId">Combustible</label>
+          <select id="fuelId" th:field="*{fuelId}" class="nr-select" required>
+            <option value="">Selecciona combustible</option>
+            <option th:each="fl : ${catalogs.fuels()}" th:value="${fl.fuelId}" th:text="${fl.type}"></option>
+          </select>
+          <span class="nr-field-error" th:if="${#fields.hasErrors('fuelId')}" th:errors="*{fuelId}"></span>
+        </div>
+
+        <div class="nr-field">
+          <label class="nr-label" for="imgUrl">URL de imagen (opcional)</label>
+          <input id="imgUrl" type="url" th:field="*{imgUrl}" class="nr-input" placeholder="Se asigna automáticamente al arrastrar imagen" />
+          <span class="nr-field-error" th:if="${#fields.hasErrors('imgUrl')}" th:errors="*{imgUrl}"></span>
+        </div>
+
+        <!-- Drag & Drop Image Upload Zone -->
+        <div class="nr-field nr-field-full">
+          <label class="nr-label">Fotografía del vehículo (Drag &amp; Drop)</label>
+          <div id="dropzone" class="nr-dropzone">
+            <input id="imageFile" name="imageFile" type="file" accept="image/jpeg,image/png,image/webp" />
+            <div class="nr-dropzone-icon">⬆</div>
+            <div class="nr-dropzone-title">Arrastra y suelta la imagen aquí, o haz clic para seleccionarla</div>
+            <div class="nr-dropzone-hint">JPG, PNG o WEBP (máx. 5 MB) · Modo prueba: simula la carga y asigna una imagen de auto desde Unsplash</div>
+          </div>
+
+          <div id="previewBox"
+               class="nr-preview-box"
+               th:style="${carForm.imgUrl != null and !#strings.isEmpty(carForm.imgUrl)} ? '' : 'display:none;'">
+            <img id="previewImg"
+                 class="nr-preview-img"
+                 th:src="${carForm.imgUrl}"
+                 alt="Vista previa del vehículo" />
+            <div>
+              <div id="previewFileName" class="nr-preview-meta"
+                   th:text="${carForm.imgUrl != null and !#strings.isEmpty(carForm.imgUrl)} ? 'Imagen actual registrada' : ''">
+              </div>
+              <div class="nr-preview-note">
+                Al guardar con archivo cargado, el backend simulará el upload y asignará la foto placeholder de Unsplash (listo para conectar Cloudinary).
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="nr-form-footer">
+        <a th:href="@{/admin/cars}" class="nr-btn nr-btn-secondary">Cancelar</a>
+        <button type="submit" class="nr-btn nr-btn-primary"
+                th:text="${isEdit} ? 'Guardar cambios' : 'Registrar vehículo'">
+          Registrar vehículo
+        </button>
+      </div>
+    </form>
+  </section>
+</main>
+
+<script>
+  (() => {
+    const dropzone = document.getElementById('dropzone');
+    const fileInput = document.getElementById('imageFile');
+    const previewBox = document.getElementById('previewBox');
+    const previewImg = document.getElementById('previewImg');
+    const previewFileName = document.getElementById('previewFileName');
+
+    const showPreview = (file) => {
+      if (!file || !file.type.startsWith('image/')) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        previewImg.src = e.target.result;
+        previewFileName.textContent = `${file.name} (${(file.size / 1024).toFixed(1)} KB) — listo para carga simulada`;
+        previewBox.style.display = 'flex';
+      };
+      reader.readAsDataURL(file);
+    };
+
+    ['dragenter', 'dragover'].forEach((evt) => {
+      dropzone.addEventListener(evt, (e) => {
+        e.preventDefault();
+        dropzone.classList.add('is-dragover');
+      });
+    });
+
+    ['dragleave', 'drop'].forEach((evt) => {
+      dropzone.addEventListener(evt, (e) => {
+        e.preventDefault();
+        dropzone.classList.remove('is-dragover');
+      });
+    });
+
+    dropzone.addEventListener('drop', (e) => {
+      const files = e.dataTransfer?.files;
+      if (files && files.length > 0) {
+        fileInput.files = files;
+        showPreview(files[0]);
+      }
+    });
+
+    fileInput.addEventListener('change', () => {
+      if (fileInput.files && fileInput.files.length > 0) {
+        showPreview(fileInput.files[0]);
+      }
+    });
+  })();
+</script>
+</body>
+</html>

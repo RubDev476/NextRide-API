@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+<header th:fragment="navbar(activeSection)" class="nr-header">
+  <div class="nr-header-inner">
+    <a th:href="@{/admin/cars}" class="nr-brand">
+      <span>Next <span class="nr-brand-bolt">⚡</span> Ride</span>
+      <span class="nr-brand-badge">Admin</span>
+    </a>
+
+    <nav class="nr-nav" aria-label="Navegación de administración">
+      <a th:href="@{/admin/cars}"
+         class="nr-nav-link"
+         th:classappend="${activeSection == 'cars'} ? ' active' : ''">
+        Inventario
+      </a>
+      <a th:if="${isAdmin}"
+         th:href="@{/admin/users}"
+         class="nr-nav-link"
+         th:classappend="${activeSection == 'users'} ? ' active' : ''">
+        Empleados
+      </a>
+      <a th:href="@{/swagger-ui.html}" target="_blank" rel="noreferrer" class="nr-nav-link">
+        Swagger API ↗
+      </a>
+    </nav>
+
+    <div class="nr-user-bar">
+      <span class="nr-user-pill">
+        <span th:text="${currentUsername}">admin</span>
+        <span class="nr-role-tag" th:text="${currentRoleLabel}">Admin</span>
+      </span>
+
+      <form th:action="@{/logout}" method="post" style="margin:0;">
+        <button type="submit" class="nr-btn nr-btn-secondary nr-btn-sm">Cerrar sesión</button>
+      </form>
+    </div>
+  </div>
+</header>
+</body>
+</html>

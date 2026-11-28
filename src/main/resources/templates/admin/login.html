@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Iniciar Sesión | Next Ride Admin</title>
+  <link rel="stylesheet" th:href="@{/css/admin.css}" />
+</head>
+<body>
+<main class="nr-login-page">
+  <section class="nr-login-card">
+    <div class="nr-login-header">
+      <div class="nr-brand" style="justify-content: center;">
+        <span>Next <span class="nr-brand-bolt">⚡</span> Ride</span>
+        <span class="nr-brand-badge">Panel</span>
+      </div>
+      <p>Acceso exclusivo para personal de inventario y administración.</p>
+    </div>
+
+    <div th:if="${param.error}" class="nr-alert nr-alert-error">
+      Usuario o contraseña incorrectos, o la cuenta está desactivada.
+    </div>
+
+    <div th:if="${param.logout}" class="nr-alert nr-alert-success">
+      Sesión cerrada correctamente.
+    </div>
+
+    <form th:action="@{/login}" method="post" class="nr-login-form">
+      <div class="nr-field">
+        <label class="nr-label" for="username">Usuario</label>
+        <input id="username" name="username" type="text" class="nr-input" placeholder="admin" required autofocus />
+      </div>
+
+      <div class="nr-field">
+        <label class="nr-label" for="password">Contraseña</label>
+        <input id="password" name="password" type="password" class="nr-input" placeholder="••••••••" required />
+      </div>
+
+      <button type="submit" class="nr-btn nr-btn-primary" style="width: 100%; margin-top: 6px;">
+        Ingresar al panel
+      </button>
+    </form>
+
+    <div class="nr-login-hint">
+      Protegido con Spring Security, BCrypt y tokens CSRF ·
+      <a th:href="@{/swagger-ui.html}" style="color: #ff6b7d;">Ver Swagger API</a>
+    </div>
+  </section>
+</main>
+</body>
+</html>
