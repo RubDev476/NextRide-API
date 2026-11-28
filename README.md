@@ -2,6 +2,21 @@
 
 Backend full-featured para la plataforma de vehículos seminuevos **Next Ride** ([Frontend Next.js](https://github.com/RubDev476/RE-Cars)). Combina una **API REST stateless** (consumida por el catálogo público con filtros avanzados) y un **Panel Administrativo SSR (Thymeleaf)** con control de acceso basado en roles (RBAC), paginación en servidor, gestión de catálogos, subida de imágenes a Cloudinary con fallback automático y migraciones versionadas con Flyway.
 
+---
+
+## 📌 Tabla de Contenidos
+
+- [Enlaces Rápidos](#-enlaces-rápidos)
+- [Notas Previas](#-notas-previas)
+- [Stack Tecnológico](#-stack-tecnológico)
+- [Arquitectura (Package-by-Feature)](#-arquitectura-package-by-feature)
+- [Seguridad y Control de Acceso (RBAC)](#-seguridad-y-control-de-acceso-rbac)
+- [Contrato JSON Unificado y Endpoints](#-contrato-json-unificado-y-endpoints)
+- [Instalación y Ejecución Rápida (Docker)](#-instalación-y-ejecución-rápida-docker)
+- [Pruebas Automatizadas](#-pruebas-automatizadas)
+
+---
+
 ## 🔗 Enlaces Rápidos
 
 - **Repositorio Frontend (Next.js):** https://github.com/RubDev476/RE-Cars
