@@ -578,6 +578,12 @@ a {
   color: #94a3b8;
 }
 
+.nr-pill-super {
+  background: var(--nr-accent-soft);
+  border-color: var(--nr-accent-border);
+  color: #ff6b7d;
+}
+
 .nr-actions {
   display: flex;
   align-items: center;

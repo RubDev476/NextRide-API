@@ -45,10 +45,10 @@ public class AdminUserInitializer implements ApplicationRunner {
         admin.setUsername(defaultUsername);
         admin.setEmail(defaultEmail);
         admin.setPassword(passwordEncoder.encode(defaultPassword));
-        admin.setRole(Role.ROLE_ADMIN);
+        admin.setRole(Role.ROLE_SUPER_ADMIN);
         admin.setEnabled(true);
 
         userRepository.save(admin);
-        log.info("Default admin user '{}' created with BCrypt password", defaultUsername);
+        log.info("Default super admin user '{}' created with BCrypt password", defaultUsername);
     }
 }

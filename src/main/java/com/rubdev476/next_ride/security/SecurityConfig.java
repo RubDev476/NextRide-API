@@ -103,10 +103,11 @@ public class SecurityConfig {
                                 "/js/**",
                                 "/images/**"
                         ).permitAll()
-                        .requestMatchers("/admin/users/**").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.POST, "/admin/cars/*/delete").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.POST, "/admin/catalogs/*/*/edit", "/admin/catalogs/*/*/delete").hasRole("ADMIN")
-                        .requestMatchers("/admin/**").hasAnyRole("ADMIN", "EMPLOYEE")
+                        .requestMatchers(HttpMethod.POST, "/admin/users/*/role").hasRole("SUPER_ADMIN")
+                        .requestMatchers("/admin/users/**").hasAnyRole("SUPER_ADMIN", "ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/admin/cars/*/delete").hasAnyRole("SUPER_ADMIN", "ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/admin/catalogs/*/*/edit", "/admin/catalogs/*/*/delete").hasAnyRole("SUPER_ADMIN", "ADMIN")
+                        .requestMatchers("/admin/**").hasAnyRole("SUPER_ADMIN", "ADMIN", "EMPLOYEE")
                         .anyRequest().authenticated()
                 )
                 .formLogin(form -> form

@@ -14,24 +14,37 @@ public class AdminModelAdvice {
         return authentication != null ? authentication.getName() : null;
     }
 
+    @ModelAttribute("isSuperAdmin")
+    public boolean isSuperAdmin(Authentication authentication) {
+        return hasAuthority(authentication, "ROLE_SUPER_ADMIN");
+    }
+
     @ModelAttribute("isAdmin")
     public boolean isAdmin(Authentication authentication) {
+        return hasAuthority(authentication, "ROLE_SUPER_ADMIN")
+                || hasAuthority(authentication, "ROLE_ADMIN");
+    }
+
+    @ModelAttribute("currentRoleLabel")
+    public String currentRoleLabel(Authentication authentication) {
+        if (hasAuthority(authentication, "ROLE_SUPER_ADMIN")) {
+            return "Super Admin";
+        }
+        if (hasAuthority(authentication, "ROLE_ADMIN")) {
+            return "Admin";
+        }
+        if (hasAuthority(authentication, "ROLE_EMPLOYEE")) {
+            return "Empleado";
+        }
+        return "";
+    }
+
+    private boolean hasAuthority(Authentication authentication, String authority) {
         if (authentication == null) {
             return false;
         }
         return authentication.getAuthorities().stream()
                 .map(GrantedAuthority::getAuthority)
-                .anyMatch("ROLE_ADMIN"::equals);
-    }
-
-    @ModelAttribute("currentRoleLabel")
-    public String currentRoleLabel(Authentication authentication) {
-        if (authentication == null) {
-            return "";
-        }
-        boolean admin = authentication.getAuthorities().stream()
-                .map(GrantedAuthority::getAuthority)
-                .anyMatch("ROLE_ADMIN"::equals);
-        return admin ? "Admin" : "Empleado";
+                .anyMatch(authority::equals);
     }
 }

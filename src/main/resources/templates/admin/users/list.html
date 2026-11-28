@@ -13,7 +13,9 @@
   <div class="nr-page-header">
     <div>
       <h1 class="nr-page-title">Gestión de Empleados</h1>
-      <p class="nr-page-subtitle">Acceso exclusivo de Administradores: alta de cuentas y baja lógica (activar/desactivar).</p>
+      <p class="nr-page-subtitle">
+        Jerarquía RBAC: <strong>Super Admin</strong> controla roles y administradores; <strong>Admin</strong> gestiona únicamente cuentas de empleados.
+      </p>
     </div>
   </div>
 
@@ -30,7 +32,7 @@
             <th>Usuario</th>
             <th>Rol</th>
             <th>Estado</th>
-            <th>Acción</th>
+            <th>Acciones</th>
           </tr>
           </thead>
           <tbody>
@@ -40,26 +42,48 @@
               <div class="nr-car-sub" th:text="${u.email}">admin@nextride.local</div>
             </td>
             <td>
-              <span class="nr-pill" th:text="${u.role.name() == 'ROLE_ADMIN' ? 'Admin' : 'Empleado'}">Admin</span>
+              <span class="nr-pill"
+                    th:classappend="${u.role.name() == 'ROLE_SUPER_ADMIN'} ? ' nr-pill-super' : ''"
+                    th:text="${u.role.name() == 'ROLE_SUPER_ADMIN' ? 'Super Admin' : (u.role.name() == 'ROLE_ADMIN' ? 'Admin' : 'Empleado')}">
+                Super Admin
+              </span>
             </td>
             <td>
               <span th:if="${u.enabled}" class="nr-pill nr-pill-active">Activo</span>
               <span th:unless="${u.enabled}" class="nr-pill nr-pill-inactive">Desactivado</span>
             </td>
             <td>
-              <form th:if="${u.username != currentUsername}"
-                    th:action="@{/admin/users/{id}/toggle(id=${u.userId})}"
-                    method="post"
-                    style="margin:0;">
-                <button type="submit"
-                        class="nr-btn nr-btn-sm"
-                        th:classappend="${u.enabled} ? ' nr-btn-danger' : ' nr-btn-secondary'"
-                        th:text="${u.enabled} ? 'Desactivar' : 'Reactivar'">
-                  Desactivar
-                </button>
-              </form>
+              <div class="nr-actions"
+                   th:if="${u.username != currentUsername and u.role.name() != 'ROLE_SUPER_ADMIN' and (isSuperAdmin or u.role.name() == 'ROLE_EMPLOYEE')}">
+                <form th:if="${isSuperAdmin}"
+                      th:action="@{/admin/users/{id}/role(id=${u.userId})}"
+                      method="post"
+                      style="margin:0;">
+                  <button type="submit"
+                          class="nr-btn nr-btn-secondary nr-btn-sm"
+                          th:text="${u.role.name() == 'ROLE_ADMIN' ? 'Hacer Empleado' : 'Hacer Admin'}">
+                    Hacer Admin
+                  </button>
+                </form>
+
+                <form th:action="@{/admin/users/{id}/toggle(id=${u.userId})}"
+                      method="post"
+                      style="margin:0;">
+                  <button type="submit"
+                          class="nr-btn nr-btn-sm"
+                          th:classappend="${u.enabled} ? ' nr-btn-danger' : ' nr-btn-secondary'"
+                          th:text="${u.enabled} ? 'Desactivar' : 'Reactivar'">
+                    Desactivar
+                  </button>
+                </form>
+              </div>
+
               <span th:if="${u.username == currentUsername}" style="font-size: 12.5px; color: var(--nr-text-muted);">
                 Tu sesión actual
+              </span>
+              <span th:if="${u.username != currentUsername and (u.role.name() == 'ROLE_SUPER_ADMIN' or (!isSuperAdmin and u.role.name() == 'ROLE_ADMIN'))}"
+                    style="font-size: 12.5px; color: var(--nr-text-muted);">
+                Protegido
               </span>
             </td>
           </tr>
@@ -70,7 +94,7 @@
 
     <!-- Create User Form -->
     <section class="nr-card nr-card-pad">
-      <h2 style="margin: 0 0 6px; font-size: 19px; font-weight: 800;">Nuevo empleado</h2>
+      <h2 style="margin: 0 0 6px; font-size: 19px; font-weight: 800;">Nueva cuenta</h2>
       <p style="margin: 0 0 20px; font-size: 13.5px; color: var(--nr-text-muted);">
         La contraseña se almacena cifrada automáticamente con BCrypt.
       </p>
@@ -99,7 +123,7 @@
           <select id="role" th:field="*{role}" class="nr-select">
             <option th:each="r : ${roles}"
                     th:value="${r}"
-                    th:text="${r.name() == 'ROLE_ADMIN' ? 'Administrador (Control total)' : 'Empleado (Crear y editar autos)'}">
+                    th:text="${r.name() == 'ROLE_ADMIN' ? 'Administrador (Inventario + Empleados)' : 'Empleado (Crear y editar autos)'}">
             </option>
           </select>
           <span class="nr-field-error" th:if="${#fields.hasErrors('role')}" th:errors="*{role}"></span>
