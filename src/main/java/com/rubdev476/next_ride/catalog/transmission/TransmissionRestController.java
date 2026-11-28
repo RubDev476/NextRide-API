@@ -1,7 +1,10 @@
 package com.rubdev476.next_ride.catalog.transmission;
 
+import com.rubdev476.next_ride.common.dto.ApiResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -21,8 +24,11 @@ public class TransmissionRestController {
 
     @GetMapping
     @Operation(summary = "Listado de todas las transmisiones de auto")
-    public List<TransmissionDTO> getAllTransmissions() {
-        return transmissionService.getAllTransmissions();
+    public ResponseEntity<ApiResponse<List<TransmissionDTO>>> getAllTransmissions(HttpServletRequest request) {
+        List<TransmissionDTO> transmissions = transmissionService.getAllTransmissions();
+        return ResponseEntity.ok(
+                ApiResponse.ok("Transmissions retrieved successfully", request.getRequestURI(), transmissions)
+        );
     }
 
     @GetMapping("/in-use")
@@ -30,7 +36,10 @@ public class TransmissionRestController {
             summary = "Listado de todas las transmisiones de auto en uso",
             description = "Devuelve las transmisiones que tienen al menos un auto registrado en inventario"
     )
-    public List<String> getTransmissionsInUse() {
-        return transmissionService.getTransmissionsInUse();
+    public ResponseEntity<ApiResponse<List<String>>> getTransmissionsInUse(HttpServletRequest request) {
+        List<String> transmissions = transmissionService.getTransmissionsInUse();
+        return ResponseEntity.ok(
+                ApiResponse.ok("Transmissions in use retrieved successfully", request.getRequestURI(), transmissions)
+        );
     }
 }

@@ -1,6 +1,6 @@
 package com.rubdev476.next_ride.common.util;
 
-import com.rubdev476.next_ride.common.dto.ApiErrorResponse;
+import com.rubdev476.next_ride.common.dto.ApiResponse;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
@@ -24,7 +24,7 @@ public class ErrorResponseWriter {
             String path,
             int status
     ) throws IOException {
-        ApiErrorResponse<Object> payload = ApiErrorResponse.of(message, path, status);
+        ApiResponse<Object> payload = ApiResponse.error(message, path, status);
 
         response.setStatus(status);
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);

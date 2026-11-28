@@ -1,6 +1,6 @@
 package com.rubdev476.next_ride.common.exception;
 
-import com.rubdev476.next_ride.common.dto.ApiErrorResponse;
+import com.rubdev476.next_ride.common.dto.ApiResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,7 +23,7 @@ public class GlobalExceptionHandler {
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     @ExceptionHandler(ResourceNotFoundException.class)
-    public ResponseEntity<ApiErrorResponse<Object>> handleNotFound(
+    public ResponseEntity<ApiResponse<Object>> handleNotFound(
             ResourceNotFoundException ex,
             HttpServletRequest request
     ) {
@@ -31,7 +31,7 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(NoResourceFoundException.class)
-    public ResponseEntity<ApiErrorResponse<Object>> handleNoResourceFound(
+    public ResponseEntity<ApiResponse<Object>> handleNoResourceFound(
             NoResourceFoundException ex,
             HttpServletRequest request
     ) {
@@ -39,7 +39,7 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
-    public ResponseEntity<ApiErrorResponse<Object>> handleTypeMismatch(
+    public ResponseEntity<ApiResponse<Object>> handleTypeMismatch(
             MethodArgumentTypeMismatchException ex,
             HttpServletRequest request
     ) {
@@ -48,7 +48,7 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<ApiErrorResponse<Map<String, String>>> handleValidation(
+    public ResponseEntity<ApiResponse<Map<String, String>>> handleValidation(
             MethodArgumentNotValidException ex,
             HttpServletRequest request
     ) {
@@ -58,7 +58,7 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
-                .body(ApiErrorResponse.of(
+                .body(ApiResponse.error(
                         "Validation failed",
                         request.getRequestURI(),
                         HttpStatus.BAD_REQUEST.value(),
@@ -67,7 +67,7 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
-    public ResponseEntity<ApiErrorResponse<Object>> handleMethodNotAllowed(
+    public ResponseEntity<ApiResponse<Object>> handleMethodNotAllowed(
             HttpRequestMethodNotSupportedException ex,
             HttpServletRequest request
     ) {
@@ -75,7 +75,7 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<ApiErrorResponse<Object>> handleUnexpected(
+    public ResponseEntity<ApiResponse<Object>> handleUnexpected(
             Exception ex,
             HttpServletRequest request
     ) {
@@ -83,13 +83,13 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.INTERNAL_SERVER_ERROR, "Internal server error", request);
     }
 
-    private ResponseEntity<ApiErrorResponse<Object>> build(
+    private ResponseEntity<ApiResponse<Object>> build(
             HttpStatus status,
             String message,
             HttpServletRequest request
     ) {
         return ResponseEntity
                 .status(status)
-                .body(ApiErrorResponse.of(message, request.getRequestURI(), status.value()));
+                .body(ApiResponse.error(message, request.getRequestURI(), status.value()));
     }
 }

@@ -1,7 +1,10 @@
 package com.rubdev476.next_ride.car;
 
+import com.rubdev476.next_ride.common.dto.ApiResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -22,25 +25,40 @@ public class CarRestController {
 
     @GetMapping
     @Operation(summary = "Listado de todos los carros y sus características")
-    public List<CarDTO> getCars() {
-        return carService.getAllCars();
+    public ResponseEntity<ApiResponse<List<CarDTO>>> getCars(HttpServletRequest request) {
+        List<CarDTO> cars = carService.getAllCars();
+        return ResponseEntity.ok(
+                ApiResponse.ok("Cars retrieved successfully", request.getRequestURI(), cars)
+        );
     }
 
     @GetMapping("/{id}")
     @Operation(summary = "Detalle de un carro por su ID")
-    public CarDTO getCarById(@PathVariable Integer id) {
-        return carService.getCarById(id);
+    public ResponseEntity<ApiResponse<CarDTO>> getCarById(
+            @PathVariable Integer id,
+            HttpServletRequest request
+    ) {
+        CarDTO car = carService.getCarById(id);
+        return ResponseEntity.ok(
+                ApiResponse.ok("Car retrieved successfully", request.getRequestURI(), car)
+        );
     }
 
     @GetMapping("/years")
     @Operation(summary = "Listado de años de los carros (datos únicos)")
-    public List<Integer> getYearsInUse() {
-        return carService.getYearsInUse();
+    public ResponseEntity<ApiResponse<List<Integer>>> getYearsInUse(HttpServletRequest request) {
+        List<Integer> years = carService.getYearsInUse();
+        return ResponseEntity.ok(
+                ApiResponse.ok("Years retrieved successfully", request.getRequestURI(), years)
+        );
     }
 
     @GetMapping("/doors")
     @Operation(summary = "Listado de número de puertas de los carros (datos únicos)")
-    public List<Integer> getDoorsInUse() {
-        return carService.getDoorsInUse();
+    public ResponseEntity<ApiResponse<List<Integer>>> getDoorsInUse(HttpServletRequest request) {
+        List<Integer> doors = carService.getDoorsInUse();
+        return ResponseEntity.ok(
+                ApiResponse.ok("Doors retrieved successfully", request.getRequestURI(), doors)
+        );
     }
 }
