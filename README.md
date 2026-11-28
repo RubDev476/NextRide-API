@@ -28,7 +28,7 @@ Backend full-featured para la plataforma de vehículos seminuevos **Next Ride** 
 - **Imágenes sin configuración obligatoria:** Si no se definen credenciales de **Cloudinary** en `.env`, el backend activa automáticamente un servicio *fallback* (`PlaceholderImageStorageService`) que valida el archivo subido y asigna una imagen de automóvil de Unsplash para que cualquier persona pueda probar el flujo completo del panel administrativo de inmediato.
 - **Perfiles `dev` y `prod`:** El perfil `dev` ofrece valores por defecto seguros para desarrollo local y Swagger UI habilitado. El perfil `prod` implementa política *fail-fast* (falla al arrancar si falta algún secreto obligatorio), desactiva Swagger y refuerza las cookies de sesión (`HttpOnly`, `Secure`, `SameSite=Lax`).
 
-## 🛠️ Stack Tecnológico
+## 🛠 Stack Tecnológico
 
 | Categoría | Tecnologías |
 | --- | --- |
@@ -42,7 +42,7 @@ Backend full-featured para la plataforma de vehículos seminuevos **Next Ride** 
 | **Infraestructura** | Docker (build multi-stage con usuario no-root) & Docker Compose |
 | **Testing** | JUnit 5, Mockito, Spring MockMvc (`@WebMvcTest`) y Spring Security Test |
 
-## 🏗️ Arquitectura (Package-by-Feature)
+## 📂 Arquitectura (Package-by-Feature)
 
 El proyecto sigue una arquitectura orientada a dominio (*Package-by-Feature*), evitando el acoplamiento horizontal y separando las responsabilidades de negocio, seguridad e infraestructura:
 
