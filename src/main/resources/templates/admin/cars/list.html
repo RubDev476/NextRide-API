@@ -93,6 +93,39 @@
         </tbody>
       </table>
     </div>
+
+    <nav th:if="${totalPages > 1}" class="nr-pagination" aria-label="Paginación de inventario">
+      <div class="nr-pagination-info">
+        Mostrando <strong th:text="${startItem}">1</strong> – <strong th:text="${endItem}">10</strong>
+        de <strong th:text="${totalCars}">29</strong> vehículos
+      </div>
+
+      <div class="nr-pagination-controls">
+        <a th:if="${carsPage.hasPrevious()}"
+           th:href="@{/admin/cars(page=${currentPage - 1}, size=${pageSize})}"
+           class="nr-page-btn">
+          ← Anterior
+        </a>
+        <span th:unless="${carsPage.hasPrevious()}" class="nr-page-btn is-disabled">← Anterior</span>
+
+        <th:block th:each="pageIdx : ${#numbers.sequence(0, totalPages - 1)}">
+          <a th:href="@{/admin/cars(page=${pageIdx}, size=${pageSize})}"
+             class="nr-page-btn nr-page-num"
+             th:classappend="${pageIdx == currentPage} ? ' is-active' : ''"
+             th:aria-current="${pageIdx == currentPage} ? 'page' : null"
+             th:text="${pageIdx + 1}">
+            1
+          </a>
+        </th:block>
+
+        <a th:if="${carsPage.hasNext()}"
+           th:href="@{/admin/cars(page=${currentPage + 1}, size=${pageSize})}"
+           class="nr-page-btn">
+          Siguiente →
+        </a>
+        <span th:unless="${carsPage.hasNext()}" class="nr-page-btn is-disabled">Siguiente →</span>
+      </div>
+    </nav>
   </section>
 </main>
 </body>

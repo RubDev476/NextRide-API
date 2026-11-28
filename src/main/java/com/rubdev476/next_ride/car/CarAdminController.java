@@ -1,6 +1,7 @@
 package com.rubdev476.next_ride.car;
 
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -13,13 +14,11 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.math.BigDecimal;
-import java.math.RoundingMode;
-import java.util.List;
-
 @Controller
 @RequestMapping("/admin/cars")
 public class CarAdminController {
+
+    private static final int DEFAULT_PAGE_SIZE = 10;
 
     private final CarService carService;
 
@@ -28,20 +27,32 @@ public class CarAdminController {
     }
 
     @GetMapping
-    public String listCars(Model model) {
-        List<CarDTO> cars = carService.getAllCars();
-        long uniqueBrands = cars.stream().map(CarDTO::brand).distinct().count();
-        BigDecimal averagePrice = cars.isEmpty()
-                ? BigDecimal.ZERO
-                : cars.stream()
-                        .map(CarDTO::price)
-                        .reduce(BigDecimal.ZERO, BigDecimal::add)
-                        .divide(BigDecimal.valueOf(cars.size()), 0, RoundingMode.HALF_UP);
+    public String listCars(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            Model model
+    ) {
+        int safeSize = size > 0 ? Math.min(size, 50) : DEFAULT_PAGE_SIZE;
+        Page<CarDTO> carsPage = carService.getCarsPage(page, safeSize);
 
-        model.addAttribute("cars", cars);
-        model.addAttribute("totalCars", cars.size());
-        model.addAttribute("uniqueBrands", uniqueBrands);
-        model.addAttribute("averagePrice", averagePrice);
+        if (carsPage.getTotalPages() > 0 && page >= carsPage.getTotalPages()) {
+            return "redirect:/admin/cars?page=" + (carsPage.getTotalPages() - 1) + "&size=" + safeSize;
+        }
+
+        InventoryStats stats = carService.getInventoryStats();
+        long startItem = carsPage.isEmpty() ? 0 : (long) carsPage.getNumber() * carsPage.getSize() + 1;
+        long endItem = carsPage.isEmpty() ? 0 : startItem + carsPage.getNumberOfElements() - 1;
+
+        model.addAttribute("carsPage", carsPage);
+        model.addAttribute("cars", carsPage.getContent());
+        model.addAttribute("currentPage", carsPage.getNumber());
+        model.addAttribute("totalPages", carsPage.getTotalPages());
+        model.addAttribute("pageSize", carsPage.getSize());
+        model.addAttribute("startItem", startItem);
+        model.addAttribute("endItem", endItem);
+        model.addAttribute("totalCars", stats.totalCars());
+        model.addAttribute("uniqueBrands", stats.uniqueBrands());
+        model.addAttribute("averagePrice", stats.averagePrice());
         return "admin/cars/list";
     }
 

@@ -8,11 +8,15 @@ import com.rubdev476.next_ride.catalog.fuel.FuelRepository;
 import com.rubdev476.next_ride.catalog.transmission.TransmissionRepository;
 import com.rubdev476.next_ride.common.exception.ResourceNotFoundException;
 import com.rubdev476.next_ride.common.storage.ImageStorageService;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.List;
 
 @Service
@@ -50,6 +54,22 @@ public class CarService {
     @Transactional(readOnly = true)
     public List<CarDTO> getAllCars() {
         return carRepository.getAllCars();
+    }
+
+    @Transactional(readOnly = true)
+    public Page<CarDTO> getCarsPage(int page, int size) {
+        int safePage = Math.max(page, 0);
+        int safeSize = Math.min(Math.max(size, 1), 50);
+        return carRepository.getCarsPage(PageRequest.of(safePage, safeSize));
+    }
+
+    @Transactional(readOnly = true)
+    public InventoryStats getInventoryStats() {
+        long totalCars = carRepository.count();
+        long uniqueBrands = carRepository.countDistinctBrandsInUse();
+        BigDecimal avgPrice = carRepository.getAveragePrice()
+                .setScale(0, RoundingMode.HALF_UP);
+        return new InventoryStats(totalCars, uniqueBrands, avgPrice);
     }
 
     @Transactional(readOnly = true)

@@ -1,9 +1,12 @@
 package com.rubdev476.next_ride.car;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
@@ -28,6 +31,22 @@ public interface CarRepository extends JpaRepository<Car, Integer> {
             """)
     List<CarDTO> getAllCars();
 
+    @Query(
+            value = """
+                    SELECT new com.rubdev476.next_ride.car.CarDTO(
+                        c.carId, c.year, c.doors, c.mileage, c.price, c.imgUrl, c.model,
+                        t.type, co.name, b.name
+                    )
+                    FROM Car c
+                    JOIN c.transmission t
+                    JOIN c.color co
+                    JOIN c.brand b
+                    ORDER BY c.carId DESC
+                    """,
+            countQuery = "SELECT COUNT(c.carId) FROM Car c"
+    )
+    Page<CarDTO> getCarsPage(Pageable pageable);
+
     @Query("""
             SELECT new com.rubdev476.next_ride.car.CarDTO(
                 c.carId, c.year, c.doors, c.mileage, c.price, c.imgUrl, c.model,
@@ -40,6 +59,12 @@ public interface CarRepository extends JpaRepository<Car, Integer> {
             WHERE c.carId = :id
             """)
     Optional<CarDTO> findCarDtoById(@Param("id") Integer id);
+
+    @Query("SELECT COALESCE(AVG(c.price), 0) FROM Car c")
+    BigDecimal getAveragePrice();
+
+    @Query("SELECT COUNT(DISTINCT c.brand.brandId) FROM Car c")
+    long countDistinctBrandsInUse();
 
     long countByBrandBrandId(Integer brandId);
 
