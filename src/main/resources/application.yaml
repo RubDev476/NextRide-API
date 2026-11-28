@@ -2,19 +2,36 @@ spring:
   application:
     name: next-ride
   datasource:
-    url: jdbc:mysql://localhost:3306/next-ride
-    username: root
-    password: 123456
+    url: ${DB_URL:jdbc:mysql://localhost:3306/next_ride?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
+    username: ${DB_USERNAME:nextride}
+    password: ${DB_PASSWORD:nextride123}
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
   jpa:
+    open-in-view: false
     hibernate:
       ddl-auto: validate
 
 server:
-  port: 8080
+  port: ${SERVER_PORT:8080}
+  forward-headers-strategy: framework
 
 api:
-  key: supersecret123
+  key: ${API_KEY:supersecret123}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000,https://re-cars.vercel.app}
+  rate-limit:
+    capacity: ${RATE_LIMIT_CAPACITY:30}
+    refill-tokens: ${RATE_LIMIT_REFILL_TOKENS:10}
+    refill-minutes: ${RATE_LIMIT_REFILL_MINUTES:1}
 
-spring doc:
+app:
+  admin:
+    username: ${ADMIN_USERNAME:admin}
+    email: ${ADMIN_EMAIL:admin@nextride.local}
+    password: ${ADMIN_PASSWORD:admin123}
+
+springdoc:
   swagger-ui:
     path: /swagger-ui.html

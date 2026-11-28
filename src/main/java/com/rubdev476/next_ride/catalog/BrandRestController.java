@@ -1,0 +1,39 @@
+package com.rubdev476.next_ride.catalog;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/brands")
+@Tag(name = "Brands (Marcas)")
+public class BrandRestController {
+
+    private final BrandService brandService;
+
+    public BrandRestController(BrandService brandService) {
+        this.brandService = brandService;
+    }
+
+    @GetMapping
+    @Operation(
+            summary = "Listado de todas las marcas de auto",
+            description = "Devuelve todas las marcas registradas en la base de datos junto con su ID"
+    )
+    public List<BrandDTO> getAllBrands() {
+        return brandService.getAllBrands();
+    }
+
+    @GetMapping("/in-use")
+    @Operation(
+            summary = "Listado de todas las marcas de auto en uso",
+            description = "Devuelve las marcas que tienen al menos un auto registrado en inventario"
+    )
+    public List<String> getBrandsInUse() {
+        return brandService.getBrandsInUse();
+    }
+}
