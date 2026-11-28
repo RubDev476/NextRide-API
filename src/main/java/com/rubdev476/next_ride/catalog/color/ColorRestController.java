@@ -1,4 +1,4 @@
-package com.rubdev476.next_ride.catalog;
+package com.rubdev476.next_ride.catalog.color;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;

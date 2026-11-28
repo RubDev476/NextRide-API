@@ -1,4 +1,4 @@
-package com.rubdev476.next_ride.catalog;
+package com.rubdev476.next_ride.catalog.transmission;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -10,14 +10,14 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
-@Table(name = "fuels")
+@Table(name = "transmissions")
 @Getter
 @Setter
 @NoArgsConstructor
-public class Fuel {
+public class Transmission {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer fuelId;
+    private Integer transmissionId;
 
     private String type;
 }

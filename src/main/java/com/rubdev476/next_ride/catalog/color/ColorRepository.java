@@ -1,5 +1,6 @@
-package com.rubdev476.next_ride.catalog;
+package com.rubdev476.next_ride.catalog.color;
 
+import com.rubdev476.next_ride.catalog.CatalogItemSummary;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 

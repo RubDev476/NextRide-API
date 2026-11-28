@@ -1,4 +1,4 @@
-package com.rubdev476.next_ride.catalog;
+package com.rubdev476.next_ride.catalog.transmission;
 
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;

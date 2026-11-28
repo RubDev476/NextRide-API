@@ -1,4 +1,4 @@
-package com.rubdev476.next_ride.catalog;
+package com.rubdev476.next_ride.catalog.finish;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;

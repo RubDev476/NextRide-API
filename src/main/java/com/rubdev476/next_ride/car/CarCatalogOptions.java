@@ -1,11 +1,11 @@
 package com.rubdev476.next_ride.car;
 
-import com.rubdev476.next_ride.catalog.BodyType;
-import com.rubdev476.next_ride.catalog.Brand;
-import com.rubdev476.next_ride.catalog.Color;
-import com.rubdev476.next_ride.catalog.ColorFinish;
-import com.rubdev476.next_ride.catalog.Fuel;
-import com.rubdev476.next_ride.catalog.Transmission;
+import com.rubdev476.next_ride.catalog.body.BodyType;
+import com.rubdev476.next_ride.catalog.brand.Brand;
+import com.rubdev476.next_ride.catalog.color.Color;
+import com.rubdev476.next_ride.catalog.finish.ColorFinish;
+import com.rubdev476.next_ride.catalog.fuel.Fuel;
+import com.rubdev476.next_ride.catalog.transmission.Transmission;
 
 import java.util.List;
 

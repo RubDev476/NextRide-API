@@ -1,5 +1,9 @@
 package com.rubdev476.next_ride.catalog;
 
+import com.rubdev476.next_ride.catalog.brand.Brand;
+import com.rubdev476.next_ride.catalog.brand.BrandService;
+import com.rubdev476.next_ride.catalog.color.Color;
+import com.rubdev476.next_ride.catalog.color.ColorService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;

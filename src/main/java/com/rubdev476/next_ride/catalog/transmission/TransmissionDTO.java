@@ -1,4 +1,4 @@
-package com.rubdev476.next_ride.catalog;
+package com.rubdev476.next_ride.catalog.transmission;
 
 public record TransmissionDTO(Integer transmissionId, String type) {
     public static TransmissionDTO from(Transmission transmission) {

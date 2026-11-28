@@ -1,11 +1,11 @@
 package com.rubdev476.next_ride.car;
 
-import com.rubdev476.next_ride.catalog.BodyTypeRepository;
-import com.rubdev476.next_ride.catalog.BrandRepository;
-import com.rubdev476.next_ride.catalog.ColorFinishRepository;
-import com.rubdev476.next_ride.catalog.ColorRepository;
-import com.rubdev476.next_ride.catalog.FuelRepository;
-import com.rubdev476.next_ride.catalog.TransmissionRepository;
+import com.rubdev476.next_ride.catalog.body.BodyTypeRepository;
+import com.rubdev476.next_ride.catalog.brand.BrandRepository;
+import com.rubdev476.next_ride.catalog.color.ColorRepository;
+import com.rubdev476.next_ride.catalog.finish.ColorFinishRepository;
+import com.rubdev476.next_ride.catalog.fuel.FuelRepository;
+import com.rubdev476.next_ride.catalog.transmission.TransmissionRepository;
 import com.rubdev476.next_ride.common.exception.ResourceNotFoundException;
 import com.rubdev476.next_ride.common.storage.ImageStorageService;
 import org.springframework.data.domain.Sort;
