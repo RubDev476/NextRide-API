@@ -105,6 +105,7 @@ public class SecurityConfig {
                         ).permitAll()
                         .requestMatchers("/admin/users/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/admin/cars/*/delete").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/admin/catalogs/*/*/edit", "/admin/catalogs/*/*/delete").hasRole("ADMIN")
                         .requestMatchers("/admin/**").hasAnyRole("ADMIN", "EMPLOYEE")
                         .anyRequest().authenticated()
                 )

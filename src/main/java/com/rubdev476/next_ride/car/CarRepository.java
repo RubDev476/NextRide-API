@@ -40,4 +40,8 @@ public interface CarRepository extends JpaRepository<Car, Integer> {
             WHERE c.carId = :id
             """)
     Optional<CarDTO> findCarDtoById(@Param("id") Integer id);
+
+    long countByBrandBrandId(Integer brandId);
+
+    long countByColorColorId(Integer colorId);
 }

@@ -29,7 +29,10 @@
 
       <div class="nr-form-grid">
         <div class="nr-field">
-          <label class="nr-label" for="brandId">Marca</label>
+          <div class="nr-label-row">
+            <label class="nr-label" for="brandId">Marca</label>
+            <a th:href="@{/admin/catalogs}" class="nr-label-action">+ Agregar marca</a>
+          </div>
           <select id="brandId" th:field="*{brandId}" class="nr-select" required>
             <option value="">Selecciona una marca</option>
             <option th:each="b : ${catalogs.brands()}" th:value="${b.brandId}" th:text="${b.name}"></option>
@@ -77,7 +80,10 @@
         </div>
 
         <div class="nr-field">
-          <label class="nr-label" for="colorId">Color</label>
+          <div class="nr-label-row">
+            <label class="nr-label" for="colorId">Color</label>
+            <a th:href="@{/admin/catalogs}" class="nr-label-action">+ Agregar color</a>
+          </div>
           <select id="colorId" th:field="*{colorId}" class="nr-select" required>
             <option value="">Selecciona color</option>
             <option th:each="c : ${catalogs.colors()}" th:value="${c.colorId}" th:text="${c.name}"></option>

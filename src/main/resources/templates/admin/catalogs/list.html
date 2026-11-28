@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catálogos (Marcas y Colores) | Next Ride Admin</title>
+  <link rel="stylesheet" th:href="@{/css/admin.css}" />
+</head>
+<body>
+<div th:replace="~{admin/fragments/navbar :: navbar('catalogs')}"></div>
+
+<main class="nr-container">
+  <div class="nr-page-header">
+    <div>
+      <h1 class="nr-page-title">Catálogos de Inventario</h1>
+      <p class="nr-page-subtitle">
+        Agrega marcas o colores nuevos para los selects del inventario. Al editar un nombre, todos los autos asociados se actualizan automáticamente por su ID.
+      </p>
+    </div>
+
+    <a th:href="@{/admin/cars}" class="nr-btn nr-btn-secondary">← Volver al inventario</a>
+  </div>
+
+  <div th:if="${successMessage}" class="nr-alert nr-alert-success" th:text="${successMessage}"></div>
+  <div th:if="${errorMessage}" class="nr-alert nr-alert-error" th:text="${errorMessage}"></div>
+
+  <div class="nr-catalogs-grid">
+    <!-- Brands Card -->
+    <section class="nr-card">
+      <div class="nr-card-pad" style="border-bottom: 1px solid var(--nr-border); padding-bottom: 20px;">
+        <h2 style="margin: 0 0 6px; font-size: 19px; font-weight: 800;">Marcas</h2>
+        <p style="margin: 0 0 16px; font-size: 13px; color: var(--nr-text-muted);">
+          Los empleados y administradores pueden agregar nuevas marcas; solo administradores pueden renombrar o eliminar marcas sin autos.
+        </p>
+
+        <form th:action="@{/admin/catalogs/brands}" method="post" class="nr-inline-form">
+          <input type="text" name="name" class="nr-input" placeholder="Ej. Toyota, Porsche, Honda" minlength="2" maxlength="50" required />
+          <button type="submit" class="nr-btn nr-btn-primary nr-btn-sm">+ Agregar</button>
+        </form>
+      </div>
+
+      <div class="nr-table-wrap">
+        <table class="nr-table">
+          <thead>
+          <tr>
+            <th>Marca</th>
+            <th>Autos</th>
+            <th th:if="${isAdmin}">Acciones</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr th:each="brand : ${brands}">
+            <td>
+              <form th:if="${isAdmin}"
+                    th:action="@{/admin/catalogs/brands/{id}/edit(id=${brand.id()})}"
+                    method="post"
+                    class="nr-inline-form">
+                <input type="text" name="name" th:value="${brand.name()}" class="nr-input nr-input-compact" minlength="2" maxlength="50" required />
+                <button type="submit" class="nr-btn nr-btn-secondary nr-btn-sm">Guardar</button>
+              </form>
+              <span th:unless="${isAdmin}" class="nr-car-title" th:text="${brand.name()}">BMW</span>
+            </td>
+            <td>
+              <span class="nr-pill"
+                    th:classappend="${brand.carsCount() > 0} ? ' nr-pill-active' : ' nr-pill-inactive'"
+                    th:text="${brand.carsCount() == 1 ? '1 auto' : brand.carsCount() + ' autos'}">
+                0 autos
+              </span>
+            </td>
+            <td th:if="${isAdmin}">
+              <form th:action="@{/admin/catalogs/brands/{id}/delete(id=${brand.id()})}"
+                    method="post"
+                    style="margin:0;"
+                    onsubmit="return confirm('¿Seguro que deseas eliminar esta marca?');">
+                <button type="submit"
+                        class="nr-btn nr-btn-danger nr-btn-sm"
+                        th:disabled="${brand.carsCount() > 0}"
+                        th:title="${brand.carsCount() > 0} ? 'No se puede eliminar porque tiene autos asociados' : 'Eliminar marca'">
+                  Eliminar
+                </button>
+              </form>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Colors Card -->
+    <section class="nr-card">
+      <div class="nr-card-pad" style="border-bottom: 1px solid var(--nr-border); padding-bottom: 20px;">
+        <h2 style="margin: 0 0 6px; font-size: 19px; font-weight: 800;">Colores</h2>
+        <p style="margin: 0 0 16px; font-size: 13px; color: var(--nr-text-muted);">
+          Catálogo de colores de carrocería disponibles al registrar o editar vehículos.
+        </p>
+
+        <form th:action="@{/admin/catalogs/colors}" method="post" class="nr-inline-form">
+          <input type="text" name="name" class="nr-input" placeholder="Ej. Silver, Green, Yellow" minlength="2" maxlength="50" required />
+          <button type="submit" class="nr-btn nr-btn-primary nr-btn-sm">+ Agregar</button>
+        </form>
+      </div>
+
+      <div class="nr-table-wrap">
+        <table class="nr-table">
+          <thead>
+          <tr>
+            <th>Color</th>
+            <th>Autos</th>
+            <th th:if="${isAdmin}">Acciones</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr th:each="color : ${colors}">
+            <td>
+              <form th:if="${isAdmin}"
+                    th:action="@{/admin/catalogs/colors/{id}/edit(id=${color.id()})}"
+                    method="post"
+                    class="nr-inline-form">
+                <input type="text" name="name" th:value="${color.name()}" class="nr-input nr-input-compact" minlength="2" maxlength="50" required />
+                <button type="submit" class="nr-btn nr-btn-secondary nr-btn-sm">Guardar</button>
+              </form>
+              <span th:unless="${isAdmin}" class="nr-car-title" th:text="${color.name()}">White</span>
+            </td>
+            <td>
+              <span class="nr-pill"
+                    th:classappend="${color.carsCount() > 0} ? ' nr-pill-active' : ' nr-pill-inactive'"
+                    th:text="${color.carsCount() == 1 ? '1 auto' : color.carsCount() + ' autos'}">
+                0 autos
+              </span>
+            </td>
+            <td th:if="${isAdmin}">
+              <form th:action="@{/admin/catalogs/colors/{id}/delete(id=${color.id()})}"
+                    method="post"
+                    style="margin:0;"
+                    onsubmit="return confirm('¿Seguro que deseas eliminar este color?');">
+                <button type="submit"
+                        class="nr-btn nr-btn-danger nr-btn-sm"
+                        th:disabled="${color.carsCount() > 0}"
+                        th:title="${color.carsCount() > 0} ? 'No se puede eliminar porque tiene autos asociados' : 'Eliminar color'">
+                  Eliminar
+                </button>
+              </form>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</main>
+</body>
+</html>

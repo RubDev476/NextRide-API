@@ -14,6 +14,11 @@
          th:classappend="${activeSection == 'cars'} ? ' active' : ''">
         Inventario
       </a>
+      <a th:href="@{/admin/catalogs}"
+         class="nr-nav-link"
+         th:classappend="${activeSection == 'catalogs'} ? ' active' : ''">
+        Catálogos
+      </a>
       <a th:if="${isAdmin}"
          th:href="@{/admin/users}"
          class="nr-nav-link"

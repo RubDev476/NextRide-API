@@ -257,6 +257,54 @@ a {
   font-size: 12.5px;
 }
 
+.nr-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.nr-catalogs-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+}
+
+@media (min-width: 960px) {
+  .nr-catalogs-grid {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+}
+
+.nr-inline-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nr-input-compact {
+  padding: 7px 11px;
+  font-size: 13.5px;
+}
+
+.nr-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.nr-label-action {
+  font-size: 12px;
+  font-weight: 600;
+  color: #ff6b7d;
+}
+
+.nr-label-action:hover {
+  text-decoration: underline;
+}
+
 /* Alerts */
 .nr-alert {
   padding: 14px 18px;

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Acceso Restringido (403) | Next Ride Admin</title>
+  <link rel="stylesheet" th:href="@{/css/admin.css}" />
+</head>
+<body>
+<main class="nr-login-page">
+  <section class="nr-login-card" style="text-align: center;">
+    <div style="font-size: 46px; font-weight: 800; color: var(--nr-accent); line-height: 1;">403</div>
+    <h1 style="margin: 14px 0 10px; font-size: 22px; font-weight: 800;">Acceso restringido</h1>
+    <p style="margin: 0 0 24px; font-size: 14px; color: var(--nr-text-muted); line-height: 1.6;">
+      Tu rol actual no tiene permisos para realizar esta acción o ingresar a esta sección.
+      Solo los usuarios con rol <strong>Administrador</strong> pueden acceder.
+    </p>
+    <a th:href="@{/admin/cars}" class="nr-btn nr-btn-primary">Volver al inventario</a>
+  </section>
+</main>
+</body>
+</html>
