@@ -35,7 +35,7 @@
 
         <form th:action="@{/admin/catalogs/brands}" method="post" class="nr-inline-form">
           <input type="text" name="name" class="nr-input" placeholder="Ej. Toyota, Porsche, Honda" minlength="2" maxlength="50" required />
-          <button type="submit" class="nr-btn nr-btn-primary nr-btn-sm">+ Agregar</button>
+          <button type="submit" class="nr-btn nr-btn-primary nr-btn-icon" aria-label="Agregar marca" title="Agregar marca">+</button>
         </form>
       </div>
 
@@ -62,9 +62,8 @@
             </td>
             <td>
               <span class="nr-pill"
-                    th:classappend="${brand.carsCount() > 0} ? ' nr-pill-active' : ' nr-pill-inactive'"
-                    th:text="${brand.carsCount() == 1 ? '1 auto' : brand.carsCount() + ' autos'}">
-                0 autos
+                    th:classappend="${brand.carsCount() > 0} ? ' nr-pill-active' : ' nr-pill-inactive'">
+                <span th:text="${brand.carsCount()}">0</span><span class="nr-count-label" th:text="${brand.carsCount() == 1 ? ' auto' : ' autos'}"> autos</span>
               </span>
             </td>
             <td th:if="${isAdmin}">
@@ -96,7 +95,7 @@
 
         <form th:action="@{/admin/catalogs/colors}" method="post" class="nr-inline-form">
           <input type="text" name="name" class="nr-input" placeholder="Ej. Silver, Green, Yellow" minlength="2" maxlength="50" required />
-          <button type="submit" class="nr-btn nr-btn-primary nr-btn-sm">+ Agregar</button>
+          <button type="submit" class="nr-btn nr-btn-primary nr-btn-icon" aria-label="Agregar color" title="Agregar color">+</button>
         </form>
       </div>
 
@@ -123,9 +122,8 @@
             </td>
             <td>
               <span class="nr-pill"
-                    th:classappend="${color.carsCount() > 0} ? ' nr-pill-active' : ' nr-pill-inactive'"
-                    th:text="${color.carsCount() == 1 ? '1 auto' : color.carsCount() + ' autos'}">
-                0 autos
+                    th:classappend="${color.carsCount() > 0} ? ' nr-pill-active' : ' nr-pill-inactive'">
+                <span th:text="${color.carsCount()}">0</span><span class="nr-count-label" th:text="${color.carsCount() == 1 ? ' auto' : ' autos'}"> autos</span>
               </span>
             </td>
             <td th:if="${isAdmin}">

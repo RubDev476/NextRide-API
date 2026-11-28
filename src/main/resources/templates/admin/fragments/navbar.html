@@ -3,44 +3,85 @@
 <body>
 <header th:fragment="navbar(activeSection)" class="nr-header">
   <div class="nr-header-inner">
-    <a th:href="@{/admin/cars}" class="nr-brand">
-      <span>Next <span class="nr-brand-bolt">⚡</span> Ride</span>
-      <span class="nr-brand-badge">Admin</span>
-    </a>
+    <div class="nr-header-top">
+      <a th:href="@{/admin/cars}" class="nr-brand">
+        <span class="nr-brand-text">Next <svg class="nr-brand-bolt" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" aria-hidden="true"><path fill="currentColor" d="M349.4 44.6c5.9-13.7 1.5-29.7-10.6-38.5s-28.6-8-39.9 1.8l-256 224c-10 8.8-13.6 22.9-8.9 35.3S50.7 288 64 288l111.5 0L98.6 467.4c-5.9 13.7-1.5 29.7 10.6 38.5s28.6 8 39.9-1.8l256-224c10-8.8 13.6-22.9 8.9-35.3s-16.6-20.7-30-20.7l-111.5 0L349.4 44.6z"/></svg>Ride</span>
+        <span class="nr-brand-badge">Admin</span>
+      </a>
 
-    <nav class="nr-nav" aria-label="Navegación de administración">
-      <a th:href="@{/admin/cars}"
-         class="nr-nav-link"
-         th:classappend="${activeSection == 'cars'} ? ' active' : ''">
-        Inventario
-      </a>
-      <a th:href="@{/admin/catalogs}"
-         class="nr-nav-link"
-         th:classappend="${activeSection == 'catalogs'} ? ' active' : ''">
-        Catálogos
-      </a>
-      <a th:if="${isAdmin}"
-         th:href="@{/admin/users}"
-         class="nr-nav-link"
-         th:classappend="${activeSection == 'users'} ? ' active' : ''">
-        Empleados
-      </a>
-      <a th:href="@{/swagger-ui.html}" target="_blank" rel="noreferrer" class="nr-nav-link">
-        Swagger API ↗
-      </a>
-    </nav>
+      <button type="button"
+              id="nrMenuToggle"
+              class="nr-menu-toggle"
+              aria-label="Abrir menú de navegación"
+              aria-expanded="false"
+              aria-controls="nrNavPanel">
+        <svg class="nr-icon-open" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" width="20" height="20" fill="currentColor" aria-hidden="true">
+          <path d="M0 96C0 78.3 14.3 64 32 64l384 0c17.7 0 32 14.3 32 32s-14.3 32-32 32L32 128C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32l384 0c17.7 0 32 14.3 32 32s-14.3 32-32 32L32 288c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32L32 448c-17.7 0-32-14.3-32-32s14.3-32 32-32l384 0c17.7 0 32 14.3 32 32z"/>
+        </svg>
+        <svg class="nr-icon-close" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512" width="20" height="20" fill="currentColor" aria-hidden="true">
+          <path d="M342.6 150.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L192 210.7 86.6 105.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L146.7 256 41.4 361.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L192 301.3 297.4 406.6c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L237.3 256 342.6 150.6z"/>
+        </svg>
+      </button>
+    </div>
 
-    <div class="nr-user-bar">
-      <span class="nr-user-pill">
-        <span th:text="${currentUsername}">admin</span>
-        <span class="nr-role-tag" th:text="${currentRoleLabel}">Admin</span>
-      </span>
+    <div id="nrNavPanel" class="nr-nav-panel">
+      <nav class="nr-nav" aria-label="Navegación de administración">
+        <a th:href="@{/admin/cars}"
+           class="nr-nav-link"
+           th:classappend="${activeSection == 'cars'} ? ' active' : ''">
+          Inventario
+        </a>
+        <a th:href="@{/admin/catalogs}"
+           class="nr-nav-link"
+           th:classappend="${activeSection == 'catalogs'} ? ' active' : ''">
+          Catálogos
+        </a>
+        <a th:if="${isAdmin}"
+           th:href="@{/admin/users}"
+           class="nr-nav-link"
+           th:classappend="${activeSection == 'users'} ? ' active' : ''">
+          Empleados
+        </a>
+        <a th:href="@{/swagger-ui.html}" target="_blank" rel="noreferrer" class="nr-nav-link">
+          Swagger API ↗
+        </a>
+      </nav>
 
-      <form th:action="@{/logout}" method="post" style="margin:0;">
-        <button type="submit" class="nr-btn nr-btn-secondary nr-btn-sm">Cerrar sesión</button>
-      </form>
+      <div class="nr-user-bar">
+        <span class="nr-user-pill">
+          <span th:text="${currentUsername}">admin</span>
+          <span class="nr-role-tag" th:text="${currentRoleLabel}">Admin</span>
+        </span>
+
+        <form th:action="@{/logout}" method="post" style="margin:0;">
+          <button type="submit" class="nr-btn nr-btn-secondary nr-btn-sm nr-logout-btn">Cerrar sesión</button>
+        </form>
+      </div>
     </div>
   </div>
+
+  <script>
+    (() => {
+      const btn = document.getElementById('nrMenuToggle');
+      const panel = document.getElementById('nrNavPanel');
+      if (!btn || !panel) return;
+
+      const setOpen = (open) => {
+        panel.classList.toggle('is-open', open);
+        btn.classList.toggle('is-open', open);
+        btn.setAttribute('aria-expanded', String(open));
+        btn.setAttribute('aria-label', open ? 'Cerrar menú de navegación' : 'Abrir menú de navegación');
+      };
+
+      btn.addEventListener('click', () => setOpen(!panel.classList.contains('is-open')));
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') setOpen(false);
+      });
+      window.addEventListener('resize', () => {
+        if (window.innerWidth >= 900) setOpen(false);
+      });
+    })();
+  </script>
 </header>
 </body>
 </html>
