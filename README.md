@@ -181,11 +181,12 @@ En producción establece `SPRING_PROFILES_ACTIVE=prod` y define obligatoriamente
 La suite está diseñada para ejecutarse de forma rápida y **sin depender de una base de datos MySQL externa** (mocks unitarios con Mockito + slice web con `@WebMvcTest` y Spring Security Test):
 
 ```bash
-# Con Docker (no requiere JDK 25 ni Maven instalados localmente)
-docker run --rm -v "${PWD}:/app" -w /app maven:3.9-eclipse-temurin-25 mvn test
+# Con Docker (usa volumen caché para no re-descargar dependencias en cada ejecución)
+docker run --rm -v "${PWD}:/app" -v nextride_m2_cache:/root/.m2 -w /app maven:3.9-eclipse-temurin-25 mvn test
 
-# O localmente si cuentas con Java 25 + Maven
-mvn test
+# O localmente con Maven Wrapper (si cuentas con Java 25 instalado)
+./mvnw test        # macOS / Linux
+.\mvnw.cmd test    # Windows PowerShell
 ```
 
 ### Cobertura de la Suite (**33 tests — 0 errores**)
