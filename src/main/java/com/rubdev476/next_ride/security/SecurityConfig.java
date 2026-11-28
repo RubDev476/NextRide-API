@@ -31,7 +31,7 @@ public class SecurityConfig {
 
     @Bean
     public CorsConfigurationSource corsConfigurationSource(
-            @Value("${api.cors.allowed-origins:http://localhost:3000}") String allowedOrigins
+            @Value("${api.cors.allowed-origins}") String allowedOrigins
     ) {
         List<String> origins = Arrays.stream(allowedOrigins.split(","))
                 .map(String::trim)

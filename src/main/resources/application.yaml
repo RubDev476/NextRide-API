@@ -32,6 +32,7 @@ api:
 
 app:
   admin:
+    bootstrap-enabled: ${ADMIN_BOOTSTRAP_ENABLED:true}
     username: ${ADMIN_USERNAME:admin}
     email: ${ADMIN_EMAIL:admin@nextride.local}
     password: ${ADMIN_PASSWORD:admin123}

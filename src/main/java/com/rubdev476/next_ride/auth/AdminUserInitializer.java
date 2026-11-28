@@ -5,17 +5,20 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 @Component
+@ConditionalOnProperty(name = "app.admin.bootstrap-enabled", havingValue = "true", matchIfMissing = true)
 public class AdminUserInitializer implements ApplicationRunner {
 
     private static final Logger log = LoggerFactory.getLogger(AdminUserInitializer.class);
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final boolean bootstrapEnabled;
     private final String defaultUsername;
     private final String defaultEmail;
     private final String defaultPassword;
@@ -23,12 +26,14 @@ public class AdminUserInitializer implements ApplicationRunner {
     public AdminUserInitializer(
             UserRepository userRepository,
             PasswordEncoder passwordEncoder,
-            @Value("${app.admin.username:admin}") String defaultUsername,
-            @Value("${app.admin.email:admin@nextride.local}") String defaultEmail,
-            @Value("${app.admin.password:admin123}") String defaultPassword
+            @Value("${app.admin.bootstrap-enabled:true}") boolean bootstrapEnabled,
+            @Value("${app.admin.username}") String defaultUsername,
+            @Value("${app.admin.email}") String defaultEmail,
+            @Value("${app.admin.password}") String defaultPassword
     ) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.bootstrapEnabled = bootstrapEnabled;
         this.defaultUsername = defaultUsername;
         this.defaultEmail = defaultEmail;
         this.defaultPassword = defaultPassword;
@@ -37,7 +42,7 @@ public class AdminUserInitializer implements ApplicationRunner {
     @Override
     @Transactional
     public void run(ApplicationArguments args) {
-        if (userRepository.existsByUsername(defaultUsername)) {
+        if (!bootstrapEnabled || userRepository.existsByUsername(defaultUsername)) {
             return;
         }
 
