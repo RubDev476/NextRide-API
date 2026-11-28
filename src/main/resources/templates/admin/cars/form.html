@@ -131,7 +131,12 @@
             <input id="imageFile" name="imageFile" type="file" accept="image/jpeg,image/png,image/webp" />
             <div class="nr-dropzone-icon">⬆</div>
             <div class="nr-dropzone-title">Arrastra y suelta la imagen aquí, o haz clic para seleccionarla</div>
-            <div class="nr-dropzone-hint">JPG, PNG o WEBP (máx. 5 MB) · Modo prueba: simula la carga y asigna una imagen de auto desde Unsplash</div>
+            <div class="nr-dropzone-hint" th:if="${cloudinaryEnabled}">
+              JPG, PNG o WEBP (máx. 5 MB) · Carga directa a Cloudinary activa
+            </div>
+            <div class="nr-dropzone-hint" th:unless="${cloudinaryEnabled}">
+              JPG, PNG o WEBP (máx. 5 MB) · Modo demo sin Cloudinary: asigna una imagen de auto desde Unsplash
+            </div>
           </div>
 
           <div id="previewBox"
@@ -145,8 +150,11 @@
               <div id="previewFileName" class="nr-preview-meta"
                    th:text="${carForm.imgUrl != null and !#strings.isEmpty(carForm.imgUrl)} ? 'Imagen actual registrada' : ''">
               </div>
-              <div class="nr-preview-note">
-                Al guardar con archivo cargado, el backend simulará el upload y asignará la foto placeholder de Unsplash (listo para conectar Cloudinary).
+              <div class="nr-preview-note" th:if="${cloudinaryEnabled}">
+                Al guardar con archivo cargado, la imagen se subirá automáticamente a tu cuenta de Cloudinary.
+              </div>
+              <div class="nr-preview-note" th:unless="${cloudinaryEnabled}">
+                Sin credenciales de Cloudinary en .env: al guardar se asignará una imagen de auto desde Unsplash.
               </div>
             </div>
           </div>

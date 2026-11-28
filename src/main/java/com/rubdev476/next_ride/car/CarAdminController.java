@@ -72,7 +72,7 @@ public class CarAdminController {
             redirectAttributes.addFlashAttribute("successMessage",
                     "Auto '" + saved.getModel() + " (" + saved.getYear() + ")' registrado en el inventario.");
             return "redirect:/admin/cars";
-        } catch (IllegalArgumentException ex) {
+        } catch (IllegalArgumentException | IllegalStateException ex) {
             model.addAttribute("catalogs", carService.getCatalogOptions());
             model.addAttribute("isEdit", false);
             model.addAttribute("errorMessage", ex.getMessage());
