@@ -22,6 +22,11 @@ import lombok.Setter;
 import java.math.BigDecimal;
 import java.util.Objects;
 
+/**
+ * Entidad JPA principal del dominio que mapea la tabla {@code cars} en MySQL.
+ * Modela un vehículo seminuevo junto con sus relaciones muchos-a-uno ({@code @ManyToOne} con carga perezosa LAZY)
+ * hacia los seis catálogos normalizados (transmisión, acabado, carrocería, combustible, color y marca).
+ */
 @Entity
 @Table(name = "cars")
 @Getter
@@ -37,6 +42,7 @@ public class Car {
     private Integer year;
 
     private Integer doors;
+
     private Integer mileage;
 
     @Column(name = "price", precision = 10, scale = 2)
@@ -71,6 +77,12 @@ public class Car {
     @JoinColumn(name = "brand_id", referencedColumnName = "brandId")
     private Brand brand;
 
+    /**
+     * Compara dos entidades {@link Car} por su clave primaria {@code carId} (dos autos sin persistir nunca son iguales).
+     *
+     * @param o objeto con el que se compara.
+     * @return {@code true} si es la misma instancia o comparte el mismo {@code carId} no nulo.
+     */
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -78,6 +90,12 @@ public class Car {
         return carId != null && Objects.equals(carId, other.carId);
     }
 
+    /**
+     * Retorna el hash de la clase para preservar estabilidad en estructuras basadas en hash
+     * antes y después de la asignación de identidad por parte de Hibernate.
+     *
+     * @return código hash constante de la clase {@link Car}.
+     */
     @Override
     public int hashCode() {
         return getClass().hashCode();

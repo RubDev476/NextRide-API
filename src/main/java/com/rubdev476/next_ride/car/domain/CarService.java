@@ -24,6 +24,11 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.List;
 
+/**
+ * Servicio central de negocio para la gestión de vehículos ({@link Car}).
+ * Atiende tanto los endpoints públicos de solo lectura de la API REST como las operaciones
+ * completas de administración (paginación, estadísticas, alta, edición, eliminación y gestión de imágenes).
+ */
 @Service
 public class CarService {
 
@@ -36,6 +41,10 @@ public class CarService {
     private final ColorFinishRepository colorFinishRepository;
     private final ImageStorageService imageStorageService;
 
+    /**
+     * Construye el servicio inyectando el repositorio de vehículos, los seis repositorios de catálogos
+     * y el servicio de almacenamiento de imágenes.
+     */
     public CarService(
             CarRepository carRepository,
             BrandRepository brandRepository,
@@ -56,11 +65,24 @@ public class CarService {
         this.imageStorageService = imageStorageService;
     }
 
+    /**
+     * Devuelve el listado completo de vehículos como {@link CarDTO} para la API REST.
+     *
+     * @return lista completa de vehículos ordenados por ID ascendente.
+     */
     @Transactional(readOnly = true)
     public List<CarDTO> getAllCars() {
         return carRepository.getAllCars();
     }
 
+    /**
+     * Obtiene una página acotada de vehículos para la tabla del panel administrativo,
+     * asegurando que {@code page >= 0} y {@code 1 <= size <= 50}.
+     *
+     * @param page número de página base 0.
+     * @param size cantidad de registros por página.
+     * @return página de resultados {@link CarDTO}.
+     */
     @Transactional(readOnly = true)
     public Page<CarDTO> getCarsPage(int page, int size) {
         int safePage = Math.max(page, 0);
@@ -68,6 +90,11 @@ public class CarService {
         return carRepository.getCarsPage(PageRequest.of(safePage, safeSize));
     }
 
+    /**
+     * Calcula las estadísticas globales del inventario (total de autos, marcas únicas y precio promedio entero).
+     *
+     * @return objeto {@link InventoryStats} con las métricas calculadas.
+     */
     @Transactional(readOnly = true)
     public InventoryStats getInventoryStats() {
         long totalCars = carRepository.count();
@@ -77,22 +104,44 @@ public class CarService {
         return new InventoryStats(totalCars, uniqueBrands, avgPrice);
     }
 
+    /**
+     * Consulta un vehículo por su ID devolviendo su proyección {@link CarDTO}.
+     *
+     * @param id identificador del vehículo.
+     * @return {@link CarDTO} encontrado.
+     * @throws ResourceNotFoundException si no existe un vehículo con ese ID.
+     */
     @Transactional(readOnly = true)
     public CarDTO getCarById(Integer id) {
         return carRepository.findCarDtoById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Car with id " + id + " not found"));
     }
 
+    /**
+     * Devuelve la lista de años únicos presentes en el inventario.
+     *
+     * @return lista de años ordenados descendentemente.
+     */
     @Transactional(readOnly = true)
     public List<Integer> getYearsInUse() {
         return carRepository.getYearsInUse();
     }
 
+    /**
+     * Devuelve la lista de cantidades de puertas únicas presentes en el inventario.
+     *
+     * @return lista de números de puertas ordenados descendentemente.
+     */
     @Transactional(readOnly = true)
     public List<Integer> getDoorsInUse() {
         return carRepository.getDoorsInUse();
     }
 
+    /**
+     * Recupera los seis catálogos ordenados alfabéticamente para llenar los selectores del formulario de autos.
+     *
+     * @return registro {@link CarCatalogOptions} con todas las opciones disponibles.
+     */
     @Transactional(readOnly = true)
     public CarCatalogOptions getCatalogOptions() {
         return new CarCatalogOptions(
@@ -105,6 +154,14 @@ public class CarService {
         );
     }
 
+    /**
+     * Busca un vehículo existente por ID y mapea todos sus atributos e IDs de catálogos
+     * a un {@link CarFormDTO} listo para precargar el formulario de edición.
+     *
+     * @param id identificador del vehículo a editar.
+     * @return DTO con los valores actuales del vehículo.
+     * @throws ResourceNotFoundException si el vehículo no existe.
+     */
     @Transactional(readOnly = true)
     public CarFormDTO getCarForEdit(Integer id) {
         Car car = carRepository.findById(id)
@@ -127,6 +184,13 @@ public class CarService {
         return form;
     }
 
+    /**
+     * Crea y persiste un nuevo vehículo a partir del formulario y una imagen opcional.
+     *
+     * @param form      datos validados del vehículo.
+     * @param imageFile archivo de imagen opcional (tiene prioridad sobre URL manual y placeholder).
+     * @return entidad {@link Car} persistida con su ID generado.
+     */
     @Transactional
     public Car createCar(CarFormDTO form, MultipartFile imageFile) {
         Car car = new Car();
@@ -135,6 +199,16 @@ public class CarService {
         return carRepository.save(car);
     }
 
+    /**
+     * Actualiza un vehículo existente aplicando los campos del formulario y resolviendo su imagen
+     * (nueva subida, URL manual editada, imagen previa conservada o placeholder por defecto).
+     *
+     * @param id        identificador del vehículo a actualizar.
+     * @param form      datos actualizados del formulario.
+     * @param imageFile nuevo archivo de imagen opcional.
+     * @return entidad {@link Car} actualizada y persistida.
+     * @throws ResourceNotFoundException si el vehículo no existe.
+     */
     @Transactional
     public Car updateCar(Integer id, CarFormDTO form, MultipartFile imageFile) {
         Car car = carRepository.findById(id)
@@ -146,6 +220,12 @@ public class CarService {
         return carRepository.save(car);
     }
 
+    /**
+     * Elimina un vehículo por su identificador previa verificación de que exista en base de datos.
+     *
+     * @param id identificador del vehículo a eliminar.
+     * @throws ResourceNotFoundException si no existe un vehículo con ese ID.
+     */
     @Transactional
     public void deleteCar(Integer id) {
         if (!carRepository.existsById(id)) {
@@ -154,6 +234,14 @@ public class CarService {
         carRepository.deleteById(id);
     }
 
+    /**
+     * Copia los atributos escalares del {@link CarFormDTO} hacia la entidad {@link Car} y resuelve
+     * las seis referencias de catálogos validando que cada ID exista en su tabla correspondiente.
+     *
+     * @param car  entidad destino a poblar.
+     * @param form formulario origen con los datos e IDs de catálogo.
+     * @throws IllegalArgumentException si alguno de los IDs de catálogo no existe en la BD.
+     */
     private void applyFormToEntity(Car car, CarFormDTO form) {
         car.setModel(form.getModel().trim());
         car.setYear(form.getYear());
@@ -175,6 +263,20 @@ public class CarService {
                 .orElseThrow(() -> new IllegalArgumentException("Acabado inválido")));
     }
 
+    /**
+     * Resuelve la URL final de la fotografía del vehículo siguiendo un orden estricto de prioridad:
+     * <ol>
+     *   <li>Si se subió un archivo {@code imageFile}, lo delega a {@link ImageStorageService#uploadCarImage}.</li>
+     *   <li>Si se escribió una URL manual ({@code manualUrl}), usa esa URL recortada.</li>
+     *   <li>En edición, si ya existía una imagen previa ({@code existingUrl}), la conserva.</li>
+     *   <li>Como último recurso, asigna la URL placeholder por defecto.</li>
+     * </ol>
+     *
+     * @param manualUrl   URL escrita manualmente en el campo del formulario.
+     * @param existingUrl URL que tenía el vehículo antes de editarse (nula en creación).
+     * @param imageFile   archivo multipart subido (puede ser nulo o vacío).
+     * @return URL final que se guardará en {@code car.imgUrl}.
+     */
     private String resolveImageUrl(String manualUrl, String existingUrl, MultipartFile imageFile) {
         if (imageFile != null && !imageFile.isEmpty()) {
             return imageStorageService.uploadCarImage(imageFile);

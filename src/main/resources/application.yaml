@@ -1,48 +1,78 @@
+# ==============================================================================
+# Archivo de configuración principal de Spring Boot (perfil por defecto / desarrollo).
+# La sintaxis ${VARIABLE:valor_por_defecto} intenta leer una variable de entorno;
+# si no existe, Spring utiliza el valor indicado después de los dos puntos ":".
+# ==============================================================================
+
 spring:
   application:
+    # Nombre identificador de la aplicación (usado en logs, métricas y herramientas de monitoreo).
     name: next-ride
   datasource:
+    # URL de conexión JDBC a MySQL (por defecto localhost:3306/next_ride, sin SSL para local, permitiendo obtención de llave pública y fijando la zona horaria en UTC).
     url: ${DB_URL:jdbc:mysql://localhost:3306/next_ride?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
     username: ${DB_USERNAME:nextride}
     password: ${DB_PASSWORD:nextride123}
+  # Configuración de Flyway (herramienta de migraciones versionadas de base de datos en db/migration).
   flyway:
+    # Habilita la ejecución automática de scripts SQL de migración al arrancar la aplicación.
     enabled: true
+    # Si la base de datos ya tenía tablas pero no historial de Flyway, crea una línea base automáticamente en lugar de fallar.
     baseline-on-migrate: true
+  # Configuración de JPA / Hibernate (mapeo objeto-relacional entre entidades Java y tablas SQL).
   jpa:
+    # Desactiva el patrón Open Session in View (OSIV) para no mantener la conexión a BD abierta durante el renderizado de vistas, evitando consultas inesperadas (N+1) y mejorando el rendimiento.
     open-in-view: false
     hibernate:
+      # Indica a Hibernate que solo valide que las entidades Java coincidan con el esquema real de la BD (no crea ni modifica tablas; eso es responsabilidad exclusiva de Flyway).
       ddl-auto: validate
+  # Configuración del contenedor de servlets de Spring MVC.
   servlet:
+    # Configuración para la subida de archivos (formularios multipart/form-data, como imágenes de autos).
     multipart:
       max-file-size: 5MB
       max-request-size: 6MB
 
+# Configuración del servidor web embebido (Tomcat).
 server:
   port: ${SERVER_PORT:8080}
+  # Habilita el procesamiento de encabezados de proxy inverso (X-Forwarded-For, X-Forwarded-Proto, X-Forwarded-Host)
+  # para detectar correctamente la IP real del cliente y el protocolo HTTPS detrás de proxies como Nginx, Render o Railway.
   forward-headers-strategy: framework
 
+# Propiedades personalizadas de la API REST (leídas mediante @Value en filtros y configuración de seguridad).
 api:
+  # Clave secreta que los clientes deben enviar en el header X-API-KEY para acceder a /api/**.
   key: ${API_KEY:supersecret123}
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000,https://re-cars.vercel.app}
+  # Configuración del limitador de peticiones (rate limiting) basado en Bucket4j por dirección IP.
   rate-limit:
+    # Capacidad máxima del "cubo" (bucket): hasta 30 peticiones en ráfaga por IP.
     capacity: ${RATE_LIMIT_CAPACITY:30}
+    # Cantidad de tokens (peticiones permitidas) que se recargan en cada intervalo (por defecto 10).
     refill-tokens: ${RATE_LIMIT_REFILL_TOKENS:10}
+    # Duración en minutos de cada intervalo de recarga de tokens (por defecto cada 1 minuto).
     refill-minutes: ${RATE_LIMIT_REFILL_MINUTES:1}
 
+# Propiedades personalizadas de la aplicación para la inicialización del usuario administrador.
 app:
+  # Sección de configuración del bootstrap de administrador (usada por AdminUserInitializer).
   admin:
+    # Habilita (true) o deshabilita (false) la creación automática del SUPER_ADMIN inicial al arrancar.
     bootstrap-enabled: ${ADMIN_BOOTSTRAP_ENABLED:true}
     username: ${ADMIN_USERNAME:admin}
     email: ${ADMIN_EMAIL:admin@nextride.local}
     password: ${ADMIN_PASSWORD:admin123}
 
 cloudinary:
+  # Nombre del espacio/cuenta en Cloudinary (vacío por defecto: activa PlaceholderImageStorageService).
   cloud-name: ${CLOUDINARY_CLOUD_NAME:}
   api-key: ${CLOUDINARY_API_KEY:}
   api-secret: ${CLOUDINARY_API_SECRET:}
   folder: ${CLOUDINARY_FOLDER:next-ride/cars}
 
+# Configuración de SpringDoc OpenAPI (documentación interactiva Swagger UI de la API REST).
 springdoc:
   swagger-ui:
     path: /swagger-ui.html

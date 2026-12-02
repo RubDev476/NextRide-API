@@ -11,6 +11,7 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class OpenApiConfig {
 
+    /** Nombre interno del esquema de seguridad referenciado en la especificación OpenAPI. */
     private static final String SECURITY_SCHEME_NAME = "ApiKeyAuth";
 
     @Bean

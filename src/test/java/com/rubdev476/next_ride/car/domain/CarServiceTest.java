@@ -41,9 +41,16 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+/**
+ * Pruebas unitarias con JUnit 5 y Mockito para {@link CarService}.
+ * Validan búsquedas por ID, acotamiento seguro de paginación, cálculo y redondeo de estadísticas,
+ * prioridad de resolución de imágenes (archivo multipart, URL manual, imagen previa y placeholder)
+ * y manejo de errores al eliminar autos inexistentes.
+ */
 @ExtendWith(MockitoExtension.class)
 class CarServiceTest {
 
+    /** Mocks de los repositorios y servicio de almacenamiento inyectados en {@link CarService}. */
     @Mock private CarRepository carRepository;
     @Mock private BrandRepository brandRepository;
     @Mock private ColorRepository colorRepository;
@@ -53,11 +60,16 @@ class CarServiceTest {
     @Mock private ColorFinishRepository colorFinishRepository;
     @Mock private ImageStorageService imageStorageService;
 
+    /** Servicio bajo prueba con todos los mocks inyectados. */
     @InjectMocks
     private CarService carService;
 
+    /** DTO de ejemplo reutilizado por varias pruebas. */
     private CarDTO sampleDto;
 
+    /**
+     * Inicializa un {@link CarDTO} de muestra antes de cada prueba.
+     */
     @BeforeEach
     void setUp() {
         sampleDto = new CarDTO(
@@ -66,6 +78,9 @@ class CarServiceTest {
         );
     }
 
+    /**
+     * Verifica que {@code getCarById} retorna el DTO esperado cuando el vehículo existe.
+     */
     @Test
     void getCarById_returnsDto_whenCarExists() {
         when(carRepository.findCarDtoById(1)).thenReturn(Optional.of(sampleDto));
@@ -75,6 +90,9 @@ class CarServiceTest {
         assertThat(result).isEqualTo(sampleDto);
     }
 
+    /**
+     * Verifica que {@code getCarById} lanza {@link ResourceNotFoundException} cuando el ID no existe.
+     */
     @Test
     void getCarById_throwsNotFound_whenCarDoesNotExist() {
         when(carRepository.findCarDtoById(999)).thenReturn(Optional.empty());
@@ -84,6 +102,9 @@ class CarServiceTest {
                 .hasMessageContaining("999");
     }
 
+    /**
+     * Verifica que {@code getCarsPage} corrige números de página negativos a 0 y limita el tamaño máximo a 50.
+     */
     @Test
     void getCarsPage_clampsNegativePageAndOversizedSize() {
         when(carRepository.getCarsPage(any(Pageable.class)))
@@ -98,6 +119,9 @@ class CarServiceTest {
         assertThat(result.getContent()).hasSize(1);
     }
 
+    /**
+     * Verifica que {@code getInventoryStats} agrega las métricas del repositorio y redondea el precio promedio a entero.
+     */
     @Test
     void getInventoryStats_returnsAggregatedMetricsWithRoundedAverage() {
         when(carRepository.count()).thenReturn(29L);
@@ -111,6 +135,10 @@ class CarServiceTest {
         assertThat(stats.averagePrice()).isEqualByComparingTo(new BigDecimal("65433"));
     }
 
+    /**
+     * Verifica que al crear un auto con archivo multipart, este se sube a través de {@link ImageStorageService}
+     * y se limpia el nombre del modelo.
+     */
     @Test
     void createCar_uploadsImageFile_whenMultipartProvided() {
         stubCatalogLookups();
@@ -125,6 +153,9 @@ class CarServiceTest {
         verify(imageStorageService).uploadCarImage(file);
     }
 
+    /**
+     * Verifica que al crear un auto sin archivo ni URL manual se asigna la URL placeholder por defecto.
+     */
     @Test
     void createCar_usesDefaultPlaceholder_whenNoFileAndNoManualUrl() {
         stubCatalogLookups();
@@ -137,6 +168,9 @@ class CarServiceTest {
         verify(imageStorageService, never()).uploadCarImage(any());
     }
 
+    /**
+     * Verifica que al editar un auto sin enviar nuevo archivo ni URL manual, se preserva la imagen anterior.
+     */
     @Test
     void updateCar_preservesExistingImage_whenNoNewFileOrManualUrlProvided() {
         stubCatalogLookups();
@@ -152,6 +186,10 @@ class CarServiceTest {
         assertThat(updated.getImgUrl()).isEqualTo("https://existing.example/original.jpg");
     }
 
+    /**
+     * Verifica que {@code deleteCar} lanza {@link ResourceNotFoundException} si el vehículo no existe
+     * y evita llamar a {@code deleteById}.
+     */
     @Test
     void deleteCar_throwsNotFound_whenCarDoesNotExist() {
         when(carRepository.existsById(77)).thenReturn(false);
@@ -161,6 +199,9 @@ class CarServiceTest {
         verify(carRepository, never()).deleteById(any());
     }
 
+    /**
+     * Configura respuestas simuladas (stubs) para los seis repositorios de catálogos requeridos al crear/editar autos.
+     */
     private void stubCatalogLookups() {
         Brand brand = new Brand(); brand.setBrandId(1); brand.setName("BMW");
         Color color = new Color(); color.setColorId(1); color.setName("White");
@@ -177,6 +218,9 @@ class CarServiceTest {
         when(colorFinishRepository.findById(3)).thenReturn(Optional.of(finish));
     }
 
+    /**
+     * Construye un {@link CarFormDTO} válido para las pruebas con la URL manual especificada.
+     */
     private CarFormDTO buildValidForm(String imgUrl) {
         CarFormDTO form = new CarFormDTO();
         form.setModel("  M340i  ");

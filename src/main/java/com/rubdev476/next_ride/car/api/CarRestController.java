@@ -14,6 +14,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+/**
+ * Controlador REST que expone los endpoints de solo lectura de vehículos bajo {@code /api/cars}.
+ * Todas las rutas requieren la cabecera válida {@code x-api-key} y envuelven el resultado en {@link ApiResponse}.
+ */
 @RestController
 @RequestMapping("/api/cars")
 @Tag(name = "Cars (Carros)")

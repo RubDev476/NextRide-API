@@ -1,39 +1,65 @@
+# ==============================================================================
+# Archivo de configuración para el perfil de PRODUCCIÓN ("prod").
+# Se activa con SPRING_PROFILES_ACTIVE=prod y sobrescribe las propiedades definidas
+# en application.yaml aplicando reglas más estrictas de seguridad y despliegue.
+# Nota: las variables sin ":valor" son OBLIGATORIAS; si faltan, la app fallará al arrancar.
+# ==============================================================================
+
+# Configuración general de Spring para entorno productivo.
 spring:
+  # Conexión a la base de datos en producción (sin valores por defecto inseguros).
   datasource:
     url: ${DB_URL}
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
   flyway:
+    # Mantiene activas las migraciones automáticas en producción.
     enabled: true
+    # Desactiva el baseline automático: en producción una BD sin historial Flyway debe detener el arranque para evitar inconsistencias.
     baseline-on-migrate: false
   jpa:
+    # Desactiva Open Session in View para proteger el pool de conexiones bajo alta carga.
     open-in-view: false
     hibernate:
+      # Valida estrictamente que el esquema de BD coincida con las entidades JPA sin alterar tablas.
       ddl-auto: validate
 
+# Configuración endurecida del servidor web embebido para producción.
 server:
+  # Respeta encabezados X-Forwarded-* enviados por el balanceador de carga o proxy inverso (HTTPS externo).
   forward-headers-strategy: framework
+  # Ajustes del contenedor de servlets.
   servlet:
+    # Configuración de la sesión HTTP del panel administrativo (/admin/**).
     session:
+      # Atributos de seguridad de la cookie de sesión (JSESSIONID).
       cookie:
+        # Impide que JavaScript del navegador lea la cookie (protección contra robo de sesión vía XSS).
         http-only: true
+        # Exige que la cookie se envíe únicamente a través de conexiones cifradas HTTPS.
         secure: true
+        # Permite enviar la cookie en navegación de primer nivel pero la bloquea en peticiones cruzadas peligrosas (mitiga CSRF).
         same-site: lax
 
+# Propiedades de seguridad obligatorias de la API REST en producción.
 api:
   key: ${API_KEY}
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS}
 
+# Configuración del inicializador de administrador en producción.
 app:
   admin:
+    # Desactivado por defecto en producción (false) para no crear ni tocar cuentas automáticamente salvo activación explícita.
     bootstrap-enabled: ${ADMIN_BOOTSTRAP_ENABLED:false}
     username: ${ADMIN_USERNAME}
     email: ${ADMIN_EMAIL}
     password: ${ADMIN_PASSWORD}
 
+# Configuración de SpringDoc / Swagger en producción.
 springdoc:
   api-docs:
+    # Deshabilita la publicación del JSON/YAML de OpenAPI para no exponer el mapa completo de endpoints en producción.
     enabled: false
   swagger-ui:
     enabled: false

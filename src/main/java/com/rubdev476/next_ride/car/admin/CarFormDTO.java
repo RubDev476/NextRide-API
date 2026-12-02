@@ -12,6 +12,10 @@ import lombok.Setter;
 
 import java.math.BigDecimal;
 
+/**
+ * DTO de formulario web utilizado por Thymeleaf y Bean Validation para crear o editar un vehículo
+ * desde el panel de administración ({@code /admin/cars/new} y {@code /admin/cars/{id}/edit}).
+ */
 @Getter
 @Setter
 @NoArgsConstructor

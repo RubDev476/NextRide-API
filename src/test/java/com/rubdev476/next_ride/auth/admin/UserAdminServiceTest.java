@@ -21,15 +21,27 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+/**
+ * Pruebas unitarias con JUnit 5 y Mockito para {@link UserAdminService}.
+ * Verifican la normalización de datos, cifrado BCrypt y todas las reglas de jerarquía de roles
+ * (SUPER_ADMIN, ADMIN y EMPLOYEE) al crear, activar/desactivar y cambiar roles de usuarios.
+ */
 @ExtendWith(MockitoExtension.class)
 class UserAdminServiceTest {
 
+    /** Doble de prueba del repositorio de usuarios. */
     @Mock private UserRepository userRepository;
+    /** Doble de prueba del codificador de contraseñas. */
     @Mock private PasswordEncoder passwordEncoder;
 
+    /** Instancia bajo prueba con los mocks inyectados automáticamente. */
     @InjectMocks
     private UserAdminService userAdminService;
 
+    /**
+     * Verifica que cuando un Super Admin crea un Administrador, el servicio recorta espacios,
+     * convierte usuario y correo a minúsculas, codifica la contraseña y guarda la entidad con el rol solicitado.
+     */
     @Test
     void createUser_encodesPasswordAndNormalizesFields_whenSuperAdminCreatesAdmin() {
         CreateUserFormDTO form = buildForm("  Alice ", " ALICE@NextRide.local ", "secret123", Role.ROLE_ADMIN);
@@ -47,6 +59,10 @@ class UserAdminServiceTest {
         assertThat(captor.getValue().getRole()).isEqualTo(Role.ROLE_ADMIN);
     }
 
+    /**
+     * Verifica que un Administrador regular no puede crear otra cuenta con rol Administrador
+     * y que jamás se invoca {@code save}.
+     */
     @Test
     void createUser_blocksRegularAdminFromCreatingAnotherAdmin() {
         CreateUserFormDTO form = buildForm("bob", "bob@nextride.local", "secret123", Role.ROLE_ADMIN);
@@ -57,6 +73,9 @@ class UserAdminServiceTest {
         verify(userRepository, never()).save(any());
     }
 
+    /**
+     * Verifica que ni siquiera un Super Admin puede dar de alta nuevas cuentas Super Admin desde el panel web.
+     */
     @Test
     void createUser_blocksCreatingSuperAdminFromPanel() {
         CreateUserFormDTO form = buildForm("root2", "root2@nextride.local", "secret123", Role.ROLE_SUPER_ADMIN);
@@ -66,6 +85,9 @@ class UserAdminServiceTest {
                 .hasMessageContaining("Super Admin");
     }
 
+    /**
+     * Verifica que la cuenta Super Admin está protegida y no puede desactivarse.
+     */
     @Test
     void toggleUserEnabled_blocksDisablingSuperAdmin() {
         User superAdmin = buildUser(1, "admin", Role.ROLE_SUPER_ADMIN, true);
@@ -76,6 +98,9 @@ class UserAdminServiceTest {
                 .hasMessageContaining("protegida");
     }
 
+    /**
+     * Verifica que un Administrador no puede desactivar a otro Administrador.
+     */
     @Test
     void toggleUserEnabled_blocksAdminFromDisablingAnotherAdmin() {
         User otherAdmin = buildUser(2, "manager2", Role.ROLE_ADMIN, true);
@@ -86,6 +111,9 @@ class UserAdminServiceTest {
                 .hasMessageContaining("Solo un Super Admin");
     }
 
+    /**
+     * Verifica que un Super Admin sí puede desactivar a un Administrador y persiste el cambio.
+     */
     @Test
     void toggleUserEnabled_allowsSuperAdminToDisableAdmin() {
         User manager = buildUser(2, "manager", Role.ROLE_ADMIN, true);
@@ -97,6 +125,9 @@ class UserAdminServiceTest {
         verify(userRepository).save(manager);
     }
 
+    /**
+     * Verifica que un Super Admin puede promover un Empleado a Administrador.
+     */
     @Test
     void toggleUserRole_allowsSuperAdminToPromoteEmployeeToAdmin() {
         User employee = buildUser(3, "matt", Role.ROLE_EMPLOYEE, true);
@@ -108,6 +139,9 @@ class UserAdminServiceTest {
         verify(userRepository).save(employee);
     }
 
+    /**
+     * Verifica que un Administrador normal recibe una excepción si intenta cambiar roles.
+     */
     @Test
     void toggleUserRole_blocksRegularAdminFromChangingRoles() {
         assertThatThrownBy(() -> userAdminService.toggleUserRole(3, "manager", Role.ROLE_ADMIN))
@@ -115,6 +149,9 @@ class UserAdminServiceTest {
                 .hasMessageContaining("Solo un Super Admin");
     }
 
+    /**
+     * Método auxiliar de fábrica para construir un {@link CreateUserFormDTO} de prueba.
+     */
     private CreateUserFormDTO buildForm(String username, String email, String password, Role role) {
         CreateUserFormDTO form = new CreateUserFormDTO();
         form.setUsername(username);
@@ -124,6 +161,9 @@ class UserAdminServiceTest {
         return form;
     }
 
+    /**
+     * Método auxiliar de fábrica para construir una entidad {@link User} de prueba.
+     */
     private User buildUser(Integer id, String username, Role role, boolean enabled) {
         User user = new User();
         user.setUserId(id);
